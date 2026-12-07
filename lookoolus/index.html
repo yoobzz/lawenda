@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FFFFFF">
+<title>lookoolus</title>
+<meta name="description" content="lookoolus: kampania o zdrowiu psychicznym.">
+<link rel="icon" href="/lookoolus/assets/sygnet-oo.svg" type="image/svg+xml">
+<script>document.documentElement.classList.add('js')</script>
+<style>/* lookoolus: strona kampanii. strona = rozłożone pudełko.
+   v3 (7.12): pełnoekranowe karty pudełek nachodzą na siebie, kolory czerwień / czerń / biel, napisy wypełniają kartę
+   (strona.js), słowa wbijają się z dużej skali, karta się trzęsie, ukryta warstwa wersalików błyska.
+   Nawigacja: chowana zakładka z małym wykrojnikiem w rogu, rozwija duży wykrojnik na cały ekran. */
+@property --r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+
+:root {
+  --biel: #FFFFFF;
+  --czern: #000000;
+  --czerwien: #DC4A41;
+  --font: "Helvetica Neue", Helvetica, Arial, "Nimbus Sans", "Liberation Sans", sans-serif;
+  --pad: clamp(14px, 2.2vw, 36px);
+  --panel: 0px;
+  --dol: 0px;
+  --uderz: cubic-bezier(.2, .9, .25, 1);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; background: var(--biel); }
+body { margin: 0; background: var(--biel); color: var(--czern); font: 400 17px/1.4 var(--font); -webkit-font-smoothing: antialiased; }
+em { font-style: normal; color: var(--czerwien); }
+a { color: inherit; }
+img { display: block; max-width: 100%; }
+::selection { background: var(--czerwien); color: var(--biel); }
+:focus-visible { outline: 3px solid var(--czerwien); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skok { position: absolute; left: 12px; top: -80px; z-index: 90; background: var(--czern); color: var(--biel); padding: 12px 16px; font-weight: 700; text-decoration: none; }
+.skok:focus { top: 12px; }
+main { margin-left: var(--panel); }
+.kotwica { display: block; height: 0; }
+
+/* etykieta ścianki z linią bigowania */
+.k-label { display: flex; align-items: center; gap: 10px; margin: 0; font: 400 13px/1.2 var(--font); letter-spacing: .01em; }
+.k-label::after { content: ""; flex: 1; height: 2px; background: repeating-linear-gradient(90deg, currentColor 0 10px, transparent 10px 16px); }
+.karta .k-label { font: 700 clamp(13px, 1.1vw, 16px)/1.2 var(--font); letter-spacing: -.01em; }   /* ścianka konkretnego pudełka: nazwa i wymiar z wykrojnika */
+.k-zd.v-gora .tresc { justify-content: flex-start; padding-top: 2vh; }
+.k-zd.v-dol .tresc { justify-content: flex-end; }
+.k-li.v-prawo .liczba { margin-left: auto; margin-right: -.02em; }
+
+/* ---------- wieko: animacja (bez przycisków) ---------- */
+.intro { position: relative; height: 100vh; height: 100svh; min-height: 420px; background: var(--biel); overflow: hidden; }
+.intro video, .intro .klatka { position: absolute; inset: 0 0 var(--dol) 0; width: 100%; height: calc(100% - var(--dol)); object-fit: contain; background: var(--biel); filter: brightness(1.008); }
+.intro .klatka { opacity: 0; }
+.intro.bez-ruchu .klatka { opacity: 1; }
+.intro.bez-ruchu video { visibility: hidden; }
+@media (max-aspect-ratio: 4/5) { .intro video, .intro .klatka { transform: scale(1.18); } }
+
+/* ---------- wieko od środka: opis (słowa twardo wskakują z bieli w czerń) ---------- */
+.sc { position: relative; padding: var(--pad) var(--pad) calc(var(--pad) + var(--dol)); }
+.kampania { background: var(--biel); padding-bottom: calc(14vh + var(--dol)); }
+.opis { margin: 3vh 0 0; font: 700 clamp(36px, 6.7vw, 128px)/.98 var(--font); letter-spacing: -.05em; }
+.wi { display: inline-block; white-space: nowrap; }   /* słowo nie łamie się na literze z LOOK AT US */
+.opis em { font-size: 1.4em; line-height: 0; letter-spacing: -.03em; }   /* 7.12 user: więcej powiększonych liter (czytane po kolei: LOOKATUS) */
+.opis { line-height: 1.22; }   /* litera 1,4 em sięga 1,01 em nad linię pisma: przy 1,22 nie wchodzi w ogonki linijki wyżej */
+.js .opis .wi { color: #EDEDED; }
+.js .opis .wi em { color: #F6D9D7; }
+.js .opis .wi.on { color: var(--czern); }
+.js .opis .wi.on em { color: var(--czerwien); }
+.data { margin: 4vh 0 0; max-width: 30em; font: 700 clamp(18px, 1.8vw, 28px)/1.15 var(--font); letter-spacing: -.02em; }
+
+/* ---------- karty: pełny ekran, nachodzą na siebie ---------- */
+.karta { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: flex; flex-direction: column; padding: var(--pad) var(--pad) calc(var(--pad) + 70px); }   /* 70 px u dołu: miejsce na zakładkę spisu, tekst nigdy pod nią nie wchodzi */
+.tresc { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+.tresc-in { width: 100%; }
+.t-czerwien { background: var(--czerwien); color: var(--czern); }
+.t-czern { background: var(--czern); color: var(--biel); }
+.t-biel { background: var(--biel); color: var(--czern); }
+.t-czerwien ::selection { background: var(--czern); color: var(--czerwien); }
+.t-czerwien em { color: var(--biel); }
+
+/* LOOK AT US: białe wersaliki, na nie wbija się czarne look / ool / us (jak znak) */
+.k-look .tresc-in { font-size: 30vw; }
+.ll { margin: 0; font: 700 1em/.8 var(--font); letter-spacing: -.06em; }
+.ln { position: relative; display: block; width: max-content; }
+.ln .duze { display: inline-block; color: var(--biel); }
+.ln .male { position: absolute; left: 0; bottom: 0; color: var(--czern); }
+.l2 .duze { margin-left: .55em; }
+.l3 { margin-left: 1.55em; }
+.look-pod { margin: .35em 0 0; font: 700 .13em/1 var(--font); letter-spacing: -.035em; }
+.look-pod em { color: var(--biel); }
+
+/* zdania pudełka: przód i bok; pod każdym warstwa wersalików odsłaniana oczami „oo” */
+.k-zd .tresc-in { font-size: 10vw; }
+.zd { position: relative; font: 700 1em/.96 var(--font); letter-spacing: -.048em; -webkit-tap-highlight-color: transparent; }
+.zd + .zd { margin-top: .34em; }
+.zd:focus-visible { outline-offset: 6px; }
+.z-czarne { position: relative; z-index: 1; margin: 0; }
+.z-czarne em { display: inline-block; }
+.z-caps {
+  position: absolute; z-index: 0; left: -.02em; top: .09em; right: -1.5em; margin: 0;
+  font-size: .84em; line-height: 1.14; letter-spacing: -.045em; text-transform: uppercase;
+  pointer-events: none; user-select: none;
+  --d: calc(var(--r) * 1.04);
+  -webkit-mask-image: radial-gradient(circle at calc(var(--x, -9999px) - var(--d)) var(--y, -9999px), #000 var(--r), transparent calc(var(--r) + .5px)), radial-gradient(circle at calc(var(--x, -9999px) + var(--d)) var(--y, -9999px), #000 var(--r), transparent calc(var(--r) + .5px));
+          mask-image: radial-gradient(circle at calc(var(--x, -9999px) - var(--d)) var(--y, -9999px), #000 var(--r), transparent calc(var(--r) + .5px)), radial-gradient(circle at calc(var(--x, -9999px) + var(--d)) var(--y, -9999px), #000 var(--r), transparent calc(var(--r) + .5px));
+}
+.zd.patrzy .z-caps { --r: .8em; }
+.zd.odkryte .z-caps { --r: 160vmax; --x: 50%; --y: 50%; }
+/* kolory: zdanie z przodu / z boku / litera z LOOK AT US / warstwa pod spodem */
+.t-czerwien .zd-a { color: var(--czern); } .t-czerwien .zd-a em { color: var(--biel); } .t-czerwien .zd-a .z-caps { color: var(--biel); }
+.t-czerwien .zd-b { color: var(--biel); } .t-czerwien .zd-b em { color: var(--czern); } .t-czerwien .zd-b .z-caps { color: var(--czern); }
+.t-czern .zd-a { color: var(--biel); } .t-czern .zd-a em { color: var(--czerwien); } .t-czern .zd-a .z-caps { color: var(--czerwien); }
+.t-czern .zd-b { color: var(--czerwien); } .t-czern .zd-b em { color: var(--biel); } .t-czern .zd-b .z-caps { color: var(--biel); }
+.t-biel .zd-a { color: var(--czern); } .t-biel .zd-a em { color: var(--czerwien); } .t-biel .zd-a .z-caps { color: var(--czerwien); }
+.t-biel .zd-b { color: var(--czerwien); } .t-biel .zd-b em { color: var(--czern); } .t-biel .zd-b .z-caps { color: var(--czern); }
+@media (pointer: fine) { .k-zd { cursor: none; } }
+.oko { position: fixed; left: 0; top: 0; z-index: 30; width: 0; height: 0; pointer-events: none; opacity: 0; }
+.oko.widac { opacity: 1; }
+.oko::before, .oko::after { content: ""; position: absolute; top: calc(var(--or, 34px) * -1); width: calc(var(--or, 34px) * 2); height: calc(var(--or, 34px) * 2); border: 3px solid currentColor; border-radius: 50%; }
+.oko::before { left: calc(var(--or, 34px) * -2.04); }
+.oko::after { left: calc(var(--or, 34px) * .04); }
+
+/* liczba pudełka: kontur, potem twarde wypełnienie */
+.k-li { --kl: var(--czerwien); }
+.k-li.t-czerwien { --kl: var(--biel); }
+.liczba { margin: 0 0 .04em -.04em; width: max-content; font: 700 20vw/.8 var(--font); letter-spacing: -.06em; white-space: nowrap; color: var(--kl); -webkit-text-stroke: 2px var(--kl); }
+.li-dol { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: clamp(16px, 3vw, 48px); align-items: end; margin-top: clamp(14px, 2.4vh, 30px); }
+.wyj { margin: 0; font: 700 clamp(22px, 2.9vw, 50px)/1.02 var(--font); letter-spacing: -.035em; }
+.zr { margin: 0; font-size: 13px; line-height: 1.4; }
+.zr a { font-weight: 700; text-underline-offset: 3px; }
+@media (max-width: 760px) { .li-dol { grid-template-columns: 1fr; } }
+
+/* ---------- tył: czarna ścianka z numerami ---------- */
+.numery { background: var(--czern); color: var(--biel); padding-top: var(--pad); padding-bottom: calc(10vh + var(--dol)); }
+.numery :focus-visible { outline-color: var(--biel); }
+.wst { margin: 3vh 0 4vh; max-width: 13em; font: 700 clamp(34px, 5.6vw, 104px)/.96 var(--font); letter-spacing: -.05em; }
+.tel { list-style: none; margin: 0; padding: 0; border-top: 3px solid var(--biel); }
+.tel li { border-bottom: 3px solid var(--biel); }
+.tel a { display: block; padding: clamp(12px, 2vh, 24px) 0; color: var(--biel); text-decoration: none; }
+.nr { display: block; font: 700 8vw/.92 var(--font); letter-spacing: -.05em; white-space: nowrap; }
+.nr .c { color: var(--czerwien); }
+.op { display: block; margin-top: 8px; font: 700 clamp(15px, 1.3vw, 20px)/1.2 var(--font); }
+.tel a:hover .nr, .tel a:focus-visible .nr { color: var(--czerwien); }
+.tel a:hover .nr .c, .tel a:focus-visible .nr .c { color: var(--biel); }
+.uwaga { margin: 3vh 0 0; font: 700 clamp(18px, 1.8vw, 28px)/1.15 var(--font); }
+
+/* ---------- bok: partner kampanii. hierarchia: kto -> co mówi (cytat) -> co robi -> gdzie dalej ---------- */
+.fundacja { background: var(--biel); padding-bottom: calc(var(--pad) * 2 + var(--dol)); }
+.f-glowa { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 72px); align-items: center; margin-top: 3vh; }
+.fund-nad { margin: 0 0 .45em; font: 700 clamp(34px, 5.2vw, 100px)/.9 var(--font); letter-spacing: -.055em; }
+.f-opis { margin: 0 0 .7em; max-width: 30em; font: 700 clamp(17px, 1.5vw, 24px)/1.2 var(--font); letter-spacing: -.02em; }
+.krs { margin: 0; font-size: 14px; }
+.fund-logo { width: 100%; max-width: 420px; height: auto; justify-self: end; }
+.f-cytat { margin: clamp(28px, 6vh, 72px) 0; padding: clamp(16px, 2.4vw, 32px) 0; border-top: 3px solid var(--czern); border-bottom: 3px solid var(--czern); }
+.f-cytat p { margin: 0 0 .4em; color: var(--czerwien); font: 700 clamp(30px, 4.4vw, 84px)/.98 var(--font); letter-spacing: -.05em; }
+.f-cytat small { font-size: 14px; }
+.f-co { list-style: none; counter-reset: c; margin: 0 0 clamp(24px, 4vh, 48px); padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(16px, 2vw, 32px); }
+.f-co li { counter-increment: c; font: 700 clamp(16px, 1.3vw, 21px)/1.2 var(--font); letter-spacing: -.01em; }
+.f-co li::before { content: "0" counter(c); display: block; margin-bottom: 8px; color: var(--czerwien); font-size: 2.3em; line-height: 1; letter-spacing: -.05em; }
+.f-linki { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
+.f-linki a { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-height: 96px; padding: 14px; background: var(--czern); color: var(--biel); text-decoration: none; font: 700 clamp(18px, 1.5vw, 24px)/1.05 var(--font); letter-spacing: -.025em; }
+.f-linki small { font: 400 12px/1.2 var(--font); letter-spacing: 0; overflow-wrap: anywhere; }
+.f-linki a:hover, .f-linki a:focus-visible { background: var(--czerwien); }
+@media (max-width: 1000px) { .f-co, .f-linki { grid-template-columns: repeat(2, minmax(0, 1fr)); } .f-linki li:last-child { grid-column: 1 / -1; } }
+@media (max-width: 700px) { .f-glowa { grid-template-columns: 1fr; } .fund-logo { justify-self: start; max-width: 72%; } }
+
+/* ---------- dno: spód pudełka ---------- */
+.spod { background: var(--biel); }
+.spod-uklad { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 64px); align-items: center; margin-top: 3vh; }
+.dno { margin: 0; }
+.dno img { width: 100%; max-width: 560px; height: auto; aspect-ratio: 1; border: 3px solid var(--czern); }
+.dno figcaption { margin-top: 10px; font: 700 clamp(16px, 1.4vw, 22px)/1.2 var(--font); }
+.kto { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.kto li { display: flex; flex-direction: column; align-items: center; }
+.kto .plus { font: 700 clamp(30px, 3vw, 48px)/1 var(--font); margin: 1.2vh 0; }
+.kto img { height: auto; }
+.kto .rola { margin-top: 8px; font-size: 14px; }
+.k-lukullus img { width: min(420px, 80vw); }
+.k-podpis img { width: min(460px, 84vw); }
+.k-as img { width: 120px; }
+.k-relacje img { width: min(340px, 70vw); }
+@media (max-width: 900px) { .spod-uklad { grid-template-columns: 1fr; } }
+.stopka { position: relative; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; padding: 24px var(--pad) calc(24px + var(--dol)); border-top: 3px solid var(--czern); font-size: 14px; background: var(--biel); }   /* relative: inaczej przez stopkę prześwitują przyklejone karty */
+.stopka img { width: 110px; height: auto; }
+.stopka p { margin: 0; text-align: right; }
+
+/* ---------- nawigacja: wykrojnik ---------- */
+.wykroj .f rect, .wykroj .f path.ksz { fill: var(--biel); stroke: var(--czern); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.wykroj .f.czarna rect { fill: var(--czern); }
+.wykroj .f.teraz rect, .wykroj .f.teraz path.ksz { fill: var(--czerwien); }
+.wykroj .ucho { fill: var(--biel); stroke: var(--czern); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.wykroj .bigi line { stroke: var(--biel); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.wykroj .bigi line.k { stroke: var(--czern); stroke-width: 2; stroke-dasharray: 5 4; }
+.wykroj text { font: 700 22px var(--font); letter-spacing: -.02em; fill: var(--czern); pointer-events: none; }
+.wykroj .f.czarna text, .wykroj .f.teraz text { fill: var(--biel); }
+.wykroj a.f { cursor: pointer; }
+.wykroj a.f:hover rect, .wykroj a.f:hover path.ksz, .wykroj a.f:focus-visible rect, .wykroj a.f:focus-visible path.ksz { fill: var(--czern); }
+.wykroj a.f:hover text, .wykroj a.f:focus-visible text { fill: var(--biel); }
+.wykroj a.f:focus-visible { outline: none; }
+
+/* chowana zakładka: mały wykrojnik w rogu, rozwija spis na cały ekran (7.12 user: „schowaj, żeby była chowalna”) */
+.zakladka { position: fixed; z-index: 40; right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); width: 50px; padding: 5px; background: var(--biel); border: 3px solid var(--czern); cursor: pointer; transition: transform .15s; }
+.zakladka svg { display: block; width: 100%; height: auto; }
+.zakladka span { display: block; margin-top: 3px; font: 700 11px/1 var(--font); color: var(--czern); text-align: center; }
+.zakladka:hover { transform: scale(1.08); border-color: var(--czerwien); }
+.zakladka[aria-expanded="true"] { visibility: hidden; }
+.spis { position: fixed; inset: 0; z-index: 70; background: var(--biel); color: var(--czern); display: grid; grid-template-rows: auto 1fr auto; gap: 10px; padding: max(12px, env(safe-area-inset-top)) var(--pad) max(14px, env(safe-area-inset-bottom)); }
+.spis-gora { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.spis-logo img { width: 92px; height: auto; }
+.zamknij { min-height: 44px; padding: 0 4px; border: 0; background: none; font: 700 22px/1 var(--font); text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
+.spis-srodek { display: grid; place-items: center; min-height: 0; }
+.spis .wykroj { width: min(96vw, calc((100svh - 190px) * .65), 620px); height: auto; }
+.pomoc { display: flex; align-items: center; justify-content: center; min-height: 58px; padding: 8px 16px; background: var(--czern); color: var(--biel); text-decoration: none; font: 700 20px/1 var(--font); letter-spacing: -.02em; }
+.pomoc:hover, .pomoc:focus-visible { background: var(--czerwien); }
+
+/* ---------- uderzenia (tylko ze skryptem i bez „ogranicz ruch”) ---------- */
+@keyframes wbij { 0% { opacity: 0; transform: scale(1.9); } 1% { opacity: 1; } 60% { transform: scale(.94); } 100% { opacity: 1; transform: none; } }
+@keyframes trzes { 0%, 100% { transform: none; } 14% { transform: translate(-1.4%, .9%) rotate(-.4deg); } 28% { transform: translate(1.2%, -1.1%) rotate(.3deg); } 42% { transform: translate(-.9%, -.7%); } 57% { transform: translate(.8%, .8%); } 72% { transform: translate(-.4%, .3%); } }
+@keyframes blysk { 0% { --r: 0px; } 6% { --r: 160vmax; } 18% { --r: 0px; } 30% { --r: 160vmax; } 42% { --r: 0px; } 100% { --r: 0px; } }
+@keyframes wypelnij { to { color: var(--kl); } }
+@keyframes mrug { 45% { transform: scaleY(.08); } }
+@keyframes litera { 0% { transform: scale(2.2); } 70% { transform: scale(.92); } 100% { transform: none; } }
+.opis em { display: inline-block; }
+.js .opis .wi.on em { animation: litera .32s var(--uderz); }
+
+.js .karta .wi, .js .k-look .duze, .js .k-look .male, .js .k-look .look-pod, .js .k-li .liczba, .js .k-li .zr, .js .numery .wi, .js .tel li, .js .fund-nad .wi, .js .fund-logo, .js .f-linki li { opacity: 0; }
+.js .karta.jest .wi, .js .numery.jest .wi, .js .fundacja.jest .fund-nad .wi { animation: wbij .3s var(--uderz) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.js .karta.jest .tresc { animation: trzes .34s linear calc(var(--n, 6) * 70ms + 140ms); }
+.js .k-zd.jest .z-czarne em { animation: mrug .4s ease-in-out calc(var(--n, 6) * 70ms + 500ms) 2; }
+.js .k-zd.jest .z-caps { animation: blysk 1.5s steps(1, end) calc(var(--n, 6) * 70ms + 380ms); }
+.js .k-look.jest .duze { animation: wbij .32s var(--uderz) both; }
+.js .k-look.jest .l2 .duze { animation-delay: .26s; }
+.js .k-look.jest .l3 .duze { animation-delay: .52s; }
+.js .k-look.jest .male { animation: wbij .26s var(--uderz) 1.05s both; }
+.js .k-look.jest .l2 .male { animation-delay: 1.17s; }
+.js .k-look.jest .l3 .male { animation-delay: 1.29s; }
+.js .k-look.jest .look-pod { animation: wbij .3s var(--uderz) 1.6s both; }
+.js .k-look.jest .tresc { animation: trzes .3s linear .12s, trzes .3s linear .38s, trzes .3s linear .64s, trzes .42s linear 1.3s; }
+.js .k-li .liczba { color: transparent; }
+.js .k-li.jest .liczba { animation: wbij .38s var(--uderz) both, wypelnij 0s linear .62s forwards; }
+.js .k-li.jest .tresc { animation: trzes .32s linear .62s; }
+.js .k-li.jest .zr { animation: wbij .3s var(--uderz) calc(var(--n, 6) * 70ms + 300ms) both; }
+.js .numery.jest .tel li { animation: wbij .3s var(--uderz) both; animation-delay: calc(var(--i) * 140ms + 500ms); }
+.js .fundacja.jest .fund-logo { animation: wbij .4s var(--uderz) .35s both; }
+.js .fundacja.jest .f-linki li { animation: wbij .28s var(--uderz) both; animation-delay: calc(var(--i) * 90ms + .7s); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .js .karta .wi, .js .k-look .duze, .js .k-look .male, .js .k-look .look-pod, .js .k-li .liczba, .js .k-li .zr, .js .numery .wi, .js .tel li, .js .fund-nad .wi, .js .fund-logo, .js .f-linki li { opacity: 1; }
+  .js .k-li .liczba { color: var(--kl); }
+  .js .opis .wi { color: var(--czern); }
+  .js .opis .wi em { color: var(--czerwien); }
+}
+.zrzut .intro, .zrzut .karta { height: var(--zh, 900px); }
+</style>
+</head>
+<body>
+<a class="skok" href="#numery">przejdź do noomerów pomocy</a>
+<button class="zakladka" id="otworz-spis" type="button" aria-expanded="false" aria-controls="spis" aria-label="spis: rozłożone poodełko"><svg class="wykroj w-mini" viewBox="-2 46 478.5 731" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path class="ucho" d="M16 440 L34 364 L118 364 L124 440 Z"/><path class="ucho" d="M16 659 L34 735 L118 735 L124 659 Z"/><path class="ucho" d="M11.5 444 L0.5 458 L0.5 641 L11.5 655 Z"/><path class="ucho" d="M458.5 440 L440.5 364 L356.5 364 L350.5 440 Z"/><path class="ucho" d="M458.5 659 L440.5 735 L356.5 735 L350.5 659 Z"/><path class="ucho" d="M463.0 444 L474.0 458 L474.0 641 L463.0 655 Z"/><g class="f" data-sek="liczby"><path class="ksz" d="M145 103.5 L145 76 Q145 50 171 50 L303 50 Q329 50 329 76 L329 103.5 Z"/></g><g class="f" data-sek="kampania"><rect x="127" y="103.5" width="220" height="220.5"/></g><g class="f czarna" data-sek="numery"><rect x="127" y="324" width="220" height="115.5"/></g><g class="f" data-sek="spod"><rect x="127" y="439.5" width="220" height="220.0"/></g><g class="f" data-sek="zdania"><rect x="127" y="659.5" width="220" height="115.0"/></g><g class="f" data-sek="zdania"><rect x="11.5" y="440" width="115.5" height="219"/></g><g class="f" data-sek="fundacja"><rect x="347" y="440" width="114" height="219"/></g><g class="bigi"><line x1="145" y1="103.5" x2="329" y2="103.5"/><line class="k" x1="145" y1="103.5" x2="329" y2="103.5"/><line x1="127" y1="324" x2="347" y2="324"/><line class="k" x1="127" y1="324" x2="347" y2="324"/><line x1="127" y1="439.5" x2="347" y2="439.5"/><line class="k" x1="127" y1="439.5" x2="347" y2="439.5"/><line x1="127" y1="659.5" x2="347" y2="659.5"/><line class="k" x1="127" y1="659.5" x2="347" y2="659.5"/><line x1="127" y1="440" x2="127" y2="659"/><line class="k" x1="127" y1="440" x2="127" y2="659"/><line x1="347" y1="440" x2="347" y2="659"/><line class="k" x1="347" y1="440" x2="347" y2="659"/><line x1="16" y1="440" x2="124" y2="440"/><line class="k" x1="16" y1="440" x2="124" y2="440"/><line x1="16" y1="659" x2="124" y2="659"/><line class="k" x1="16" y1="659" x2="124" y2="659"/><line x1="350.5" y1="440" x2="458.5" y2="440"/><line class="k" x1="350.5" y1="440" x2="458.5" y2="440"/><line x1="350.5" y1="659" x2="458.5" y2="659"/><line class="k" x1="350.5" y1="659" x2="458.5" y2="659"/><line x1="11.5" y1="444" x2="11.5" y2="655"/><line class="k" x1="11.5" y1="444" x2="11.5" y2="655"/><line x1="463" y1="444" x2="463" y2="655"/><line class="k" x1="463" y1="444" x2="463" y2="655"/></g></svg><span aria-hidden="true">spis</span></button>
+<div class="spis" id="spis" hidden role="dialog" aria-modal="true" aria-label="spis: rozłożone poodełko">
+<div class="spis-gora"><a class="spis-logo" href="#intro"><img src="/lookoolus/assets/logo.svg" width="160" height="160" alt="lookoolus, na początek"></a><button class="zamknij" id="zamknij" type="button">zamknij</button></div>
+<div class="spis-srodek"><svg class="wykroj w-spis" viewBox="-2 46 478.5 731" xmlns="http://www.w3.org/2000/svg"><path class="ucho" d="M16 440 L34 364 L118 364 L124 440 Z"/><path class="ucho" d="M16 659 L34 735 L118 735 L124 659 Z"/><path class="ucho" d="M11.5 444 L0.5 458 L0.5 641 L11.5 655 Z"/><path class="ucho" d="M458.5 440 L440.5 364 L356.5 364 L350.5 440 Z"/><path class="ucho" d="M458.5 659 L440.5 735 L356.5 735 L350.5 659 Z"/><path class="ucho" d="M463.0 444 L474.0 458 L474.0 641 L463.0 655 Z"/><a class="f" data-sek="liczby" href="#liczby" aria-label="liczby"><path class="ksz" d="M145 103.5 L145 76 Q145 50 171 50 L303 50 Q329 50 329 76 L329 103.5 Z"/><text x="237" y="78" text-anchor="middle" dominant-baseline="central">liczby</text></a><a class="f" data-sek="kampania" href="#kampania" aria-label="lookoolus"><rect x="127" y="103.5" width="220" height="220.5"/><text x="237.0" y="213.75" text-anchor="middle" dominant-baseline="central">lookoolus</text></a><a class="f czarna" data-sek="numery" href="#numery" aria-label="noomery pomocy"><rect x="127" y="324" width="220" height="115.5"/><text x="237.0" y="381.75" text-anchor="middle" dominant-baseline="central">noomery pomocy</text></a><a class="f" data-sek="spod" href="#spod" aria-label="spód poodełka"><rect x="127" y="439.5" width="220" height="220.0"/><text x="237.0" y="549.5" text-anchor="middle" dominant-baseline="central">spód poodełka</text></a><a class="f" data-sek="zdania" href="#zdania" aria-label="zdania"><rect x="127" y="659.5" width="220" height="115.0"/><text x="237.0" y="717.0" text-anchor="middle" dominant-baseline="central">zdania</text></a><a class="f" data-sek="zdania" href="#zdania" aria-label="zdania"><rect x="11.5" y="440" width="115.5" height="219"/><text x="69.25" y="549.5" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 69.25 549.5)">zdania</text></a><a class="f" data-sek="fundacja" href="#fundacja" aria-label="partner"><rect x="347" y="440" width="114" height="219"/><text x="404.0" y="549.5" text-anchor="middle" dominant-baseline="central" transform="rotate(90 404.0 549.5)">partner</text></a><g class="bigi"><line x1="145" y1="103.5" x2="329" y2="103.5"/><line class="k" x1="145" y1="103.5" x2="329" y2="103.5"/><line x1="127" y1="324" x2="347" y2="324"/><line class="k" x1="127" y1="324" x2="347" y2="324"/><line x1="127" y1="439.5" x2="347" y2="439.5"/><line class="k" x1="127" y1="439.5" x2="347" y2="439.5"/><line x1="127" y1="659.5" x2="347" y2="659.5"/><line class="k" x1="127" y1="659.5" x2="347" y2="659.5"/><line x1="127" y1="440" x2="127" y2="659"/><line class="k" x1="127" y1="440" x2="127" y2="659"/><line x1="347" y1="440" x2="347" y2="659"/><line class="k" x1="347" y1="440" x2="347" y2="659"/><line x1="16" y1="440" x2="124" y2="440"/><line class="k" x1="16" y1="440" x2="124" y2="440"/><line x1="16" y1="659" x2="124" y2="659"/><line class="k" x1="16" y1="659" x2="124" y2="659"/><line x1="350.5" y1="440" x2="458.5" y2="440"/><line class="k" x1="350.5" y1="440" x2="458.5" y2="440"/><line x1="350.5" y1="659" x2="458.5" y2="659"/><line class="k" x1="350.5" y1="659" x2="458.5" y2="659"/><line x1="11.5" y1="444" x2="11.5" y2="655"/><line class="k" x1="11.5" y1="444" x2="11.5" y2="655"/><line x1="463" y1="444" x2="463" y2="655"/><line class="k" x1="463" y1="444" x2="463" y2="655"/></g></svg></div>
+<a class="pomoc" href="#numery">noomery pomocy</a>
+</div>
+<main>
+<section class="intro" id="intro" data-sek="kampania" aria-label="animacja: LUKULLUS zmienia się w lookoolus i look at us">
+<h1 class="sr">lookoolus: LOOK AT US</h1>
+<img class="klatka" src="/lookoolus/assets/intro-koniec.png" alt="" width="1920" height="1080">
+<video id="film" muted playsinline autoplay preload="auto" poster="/lookoolus/assets/intro-start.png" disablepictureinpicture disableremoteplayback aria-hidden="true">
+<source src="/lookoolus/assets/intro.mp4" type="video/mp4">
+</video>
+</section>
+<section class="sc kampania" id="kampania" data-sek="kampania" aria-labelledby="h-kampania">
+<h2 class="k-label" id="h-kampania">wieko, od środka: o kampanii</h2>
+<p class="opis"><span class="wi" style="--i:0">lookoolus</span> <span class="wi" style="--i:1">to</span> <span class="wi" style="--i:2">kampania</span> <span class="wi" style="--i:3">o</span> <span class="wi" style="--i:4">zdrowioo</span> <span class="wi" style="--i:5">psychicznym.</span> <span class="wi" style="--i:6">mówimy</span> <span class="wi" style="--i:7">w</span> <span class="wi" style="--i:8">niej</span> <span class="wi" style="--i:9">o</span> <span class="wi" style="--i:10"><em>L</em>oodziach,</span> <span class="wi" style="--i:11">których</span> <span class="wi" style="--i:12">troodności</span> <span class="wi" style="--i:13">nie</span> <span class="wi" style="--i:14">widać</span> <span class="wi" style="--i:15">na</span> <span class="wi" style="--i:16">pierwszy</span> <span class="wi" style="--i:17">rzoot</span> <span class="wi" style="--i:18"><em>O</em>ka.</span> <span class="wi" style="--i:19">na</span> <span class="wi" style="--i:20">ściankach</span> <span class="wi" style="--i:21">teg<em>O</em></span> <span class="wi" style="--i:22">poodeł<em>K</em>a</span> <span class="wi" style="--i:23">są</span> <span class="wi" style="--i:24">zd<em>A</em>nia,</span> <span class="wi" style="--i:25">k<em>T</em>órych</span> <span class="wi" style="--i:26">ktoś</span> <span class="wi" style="--i:27">nie</span> <span class="wi" style="--i:28">powiedział</span> <span class="wi" style="--i:29">na</span> <span class="wi" style="--i:30">głos,</span> <span class="wi" style="--i:31">i</span> <span class="wi" style="--i:32">takie,</span> <span class="wi" style="--i:33">które</span> <span class="wi" style="--i:34">ktoś</span> <span class="wi" style="--i:35">bardzo</span> <span class="wi" style="--i:36">chciał</span> <span class="wi" style="--i:37">oosłyszeć.</span> <span class="wi" style="--i:38">na</span> <span class="wi" style="--i:39">czarnej</span> <span class="wi" style="--i:40">ściance</span> <span class="wi" style="--i:41">są</span> <span class="wi" style="--i:42">n<em>U</em>mery,</span> <span class="wi" style="--i:43">pod</span> <span class="wi" style="--i:44">którymi</span> <span class="wi" style="--i:45">o</span> <span class="wi" style="--i:46">każdej</span> <span class="wi" style="--i:47">porze</span> <span class="wi" style="--i:48">można</span> <span class="wi" style="--i:49">do<em>S</em>tać</span> <span class="wi" style="--i:50">pomoc.</span> <span class="wi" style="--i:51">zapytaj</span> <span class="wi" style="--i:52">dziś</span> <span class="wi" style="--i:53">kogoś,</span> <span class="wi" style="--i:54">jak</span> <span class="wi" style="--i:55">się</span> <span class="wi" style="--i:56">naprawdę</span> <span class="wi" style="--i:57">trzyma.</span></p>
+<p class="data">poodełka lookoolus pojawiają się w cookierniach lukullus 23 lootego 2027, w dzień walki z depresją.</p>
+</section>
+<section class="sc numery" id="numery" data-sek="numery" aria-labelledby="h-numery">
+<h2 class="k-label" id="h-numery">tył: czarna ścianka</h2>
+<p class="wst"><span class="wi" style="--i:0">pod</span> <span class="wi" style="--i:1">tymi</span> <span class="wi" style="--i:2">noomerami</span> <span class="wi" style="--i:3">o</span> <span class="wi" style="--i:4">każdej</span> <span class="wi" style="--i:5">porze</span> <span class="wi" style="--i:6">można</span> <span class="wi" style="--i:7">dostać</span> <span class="wi" style="--i:8">pomoc.</span> <span class="wi" style="--i:9">wszystkie</span> <span class="wi" style="--i:10">są</span> <span class="wi" style="--i:11">bezpłatne.</span></p>
+<ul class="tel">
+<li style="--i:0"><a href="tel:800702222" aria-label="800 70 2222, kryzys psychiczny, całą dobę">
+<span class="nr"><span class="c">CALL</span>800&nbsp;70&nbsp;2222<span class="c">HELP</span></span>
+<span class="op">kryzys psychiczny, całą dobę</span></a></li><li style="--i:1"><a href="tel:116123" aria-label="116 123, kryzys emocjonalny, całą dobę">
+<span class="nr"><span class="c">CALL</span>116&nbsp;123<span class="c">HELP</span></span>
+<span class="op">kryzys emocjonalny, całą dobę</span></a></li><li style="--i:2"><a href="tel:116111" aria-label="116 111, dzieci i młodzież, całą dobę">
+<span class="nr"><span class="c">CALL</span>116&nbsp;111<span class="c">HELP</span></span>
+<span class="op">dzieci i młodzież, całą dobę</span></a></li><li style="--i:3"><a href="tel:112" aria-label="112, noomer alarmowy">
+<span class="nr"><span class="c">CALL</span>112<span class="c">HELP</span></span>
+<span class="op">noomer alarmowy</span></a></li>
+</ul>
+<p class="uwaga">gdy chodzi o życie, dzwoń pod 112.</p>
+</section>
+<span class="kotwica" id="look"></span><article class="karta k-look t-czerwien" data-sek="kampania" aria-label="LOOK AT US">
+<div class="tresc"><div class="tresc-in">
+<p class="ll" aria-hidden="true"><span class="ln l1"><span class="duze">LOOK</span><span class="male">look</span></span><span class="ln l2"><span class="duze">AT</span><span class="male">ool</span></span><span class="ln l3"><span class="duze">US</span><span class="male">us</span></span></p>
+<p class="look-pod">spoojrzcie na na<em>S</em>.</p>
+</div></div>
+</article>
+<span class="kotwica" id="zdania"></span><span class="kotwica" id="tort"></span><article class="karta k-zd v-gora t-czerwien" id="k-tort-zd" data-sek="zdania" style="--n:11">
+<p class="k-label">tort · 220 × 220 × 115 mm · przód i bok</p>
+<div class="tresc"><div class="tresc-in"><div class="zd zd-a" tabindex="0" role="button" aria-pressed="false"><p class="z-czarne"><span class="wi" style="--i:0">cięż<em>A</em>r</span> <span class="wi" style="--i:1">da</span> <span class="wi" style="--i:2">się</span> <span class="wi" style="--i:3">podzielić.</span></p><p class="z-caps" aria-hidden="true">CIĘŻAR DA SIĘ PODZIELIĆ.</p></div><div class="zd zd-b" tabindex="0" role="button" aria-pressed="false"><p class="z-czarne"><span class="wi" style="--i:4">napisz</span> <span class="wi" style="--i:5">dziś</span> <span class="wi" style="--i:6">do</span> <span class="wi" style="--i:7">kogoś:</span> <span class="wi" style="--i:8">„jak</span> <span class="wi" style="--i:9">się</span> <span class="wi" style="--i:10">trzym<em>A</em>sz?”</span></p><p class="z-caps" aria-hidden="true">NAPISZ DZIŚ DO KOGOŚ: „JAK SIĘ TRZYMASZ?”</p></div></div></div>
+</article>
+<span class="kotwica" id="liczby"></span><article class="karta k-li  t-biel" id="k-tort-li" data-sek="liczby" style="--n:27">
+<p class="k-label">tort · 220 × 220 × 115 mm · wnętrze</p>
+<div class="tresc"><div class="tresc-in">
+<p class="liczba">33%</p>
+<div class="li-dol"><p class="wyj"><span class="wi" style="--i:3">33%</span> <span class="wi" style="--i:4">dorosłych</span> <span class="wi" style="--i:5">mówi,</span> <span class="wi" style="--i:6">że</span> <span class="wi" style="--i:7">obawa</span> <span class="wi" style="--i:8">przed</span> <span class="wi" style="--i:9">tym,</span> <span class="wi" style="--i:10">co</span> <span class="wi" style="--i:11">pomyśli,</span> <span class="wi" style="--i:12">poczooje</span> <span class="wi" style="--i:13">albo</span> <span class="wi" style="--i:14">powie</span> <span class="wi" style="--i:15">r<em>O</em>dzina,</span> <span class="wi" style="--i:16">powstrzymała,</span> <span class="wi" style="--i:17">opóźniła</span> <span class="wi" style="--i:18">loob</span> <span class="wi" style="--i:19">zniechęciła</span> <span class="wi" style="--i:20">ich</span> <span class="wi" style="--i:21">do</span> <span class="wi" style="--i:22">skorzystania</span> <span class="wi" style="--i:23">z</span> <span class="wi" style="--i:24">profesjonalnej</span> <span class="wi" style="--i:25">pomocy</span> <span class="wi" style="--i:26">psychologicznej.</span></p>
+<p class="zr">Instytut Psychologii PAN, „Psychologia dla Społeczeństwa. Podsumowanie efektów projektu”, 2026. Badanie CAPI na reprezentatywnej próbie dorosłych, N = 1104; odpowiedzi „trochę” i „bardzo”. <a href="https://zdrowie.psych.pan.pl/wp-content/uploads/2026/05/Raport-podsumowujacy.pdf" rel="noopener noreferrer" target="_blank">źródło: zdrowie.psych.pan.pl (pdf)</a></p></div>
+</div></div>
+</article>
+<span class="kotwica" id="tarta"></span><article class="karta k-zd v-dol t-czern" id="k-tarta-zd" data-sek="zdania" style="--n:15">
+<p class="k-label">tarta · 220 × 220 × 70 mm · przód i bok</p>
+<div class="tresc"><div class="tresc-in"><div class="zd zd-a" tabindex="0" role="button" aria-pressed="false"><p class="z-czarne"><span class="wi" style="--i:0">chciałxm</span> <span class="wi" style="--i:1">powiedzieć:</span> <span class="wi" style="--i:2">„nie</span> <span class="wi" style="--i:3">daję</span> <span class="wi" style="--i:4">r<em>A</em>dy”.</span> <span class="wi" style="--i:5">powiedziałxm:</span> <span class="wi" style="--i:6">„spoko”.</span></p><p class="z-caps" aria-hidden="true">CHCIAŁXM POWIEDZIEĆ: „NIE DAJĘ RADY”. POWIEDZIAŁXM: „SPOKO”.</p></div><div class="zd zd-b" tabindex="0" role="button" aria-pressed="false"><p class="z-czarne"><span class="wi" style="--i:7">nie</span> <span class="wi" style="--i:8">moo<em>S</em>isz</span> <span class="wi" style="--i:9">mieć</span> <span class="wi" style="--i:10">powodoo,</span> <span class="wi" style="--i:11">żeby</span> <span class="wi" style="--i:12">było</span> <span class="wi" style="--i:13">ci</span> <span class="wi" style="--i:14">smootno.</span></p><p class="z-caps" aria-hidden="true">NIE MUSISZ MIEĆ POWODU, ŻEBY BYŁO CI SMUTNO.</p></div></div></div>
+</article>
+<article class="karta k-li v-prawo t-czerwien" id="k-tarta-li" data-sek="liczby" style="--n:17">
+<p class="k-label">tarta · 220 × 220 × 70 mm · wnętrze</p>
+<div class="tresc"><div class="tresc-in">
+<p class="liczba">72%</p>
+<div class="li-dol"><p class="wyj"><span class="wi" style="--i:3">72%</span> <span class="wi" style="--i:4">dorosłych</span> <span class="wi" style="--i:5">ooważa</span> <span class="wi" style="--i:6">depresję</span> <span class="wi" style="--i:7">za</span> <span class="wi" style="--i:8">chorobę</span> <span class="wi" style="--i:9">ws<em>T</em>ydliwą,</span> <span class="wi" style="--i:10">którą</span> <span class="wi" style="--i:11">zazwyczaj</span> <span class="wi" style="--i:12">ookrywa</span> <span class="wi" style="--i:13">się</span> <span class="wi" style="--i:14">przed</span> <span class="wi" style="--i:15">innymi</span> <span class="wi" style="--i:16">loodźmi.</span></p>
+<p class="zr">CBOS, „Depresja w doświadczeniach i opiniach”, Komunikat z badań nr 157/2021. Badanie 4–14 listopada 2021, N = 1100. <a href="https://www.cbos.pl/SPISKOM.POL/2021/K_157_21.PDF" rel="noopener noreferrer" target="_blank">źródło: cbos.pl (pdf)</a></p></div>
+</div></div>
+</article>
+<span class="kotwica" id="ciastko-duze"></span><article class="karta k-zd v-gora t-biel" id="k-ciastko-duze-zd" data-sek="zdania" style="--n:14">
+<p class="k-label">ciastko dooże · 210 × 130 × 80 mm · przód i bok</p>
+<div class="tresc"><div class="tresc-in"><div class="zd zd-a" tabindex="0" role="button" aria-pressed="false"><p class="z-czarne"><span class="wi" style="--i:0">sto</span> <span class="wi" style="--i:1">razy</span> <span class="wi" style="--i:2">powiedziałxm</span> <span class="wi" style="--i:3">to</span> <span class="wi" style="--i:4">w</span> <span class="wi" style="--i:5">głowie:</span> <span class="wi" style="--i:6">„potrzebooję</span> <span class="wi" style="--i:7">pom<em>O</em>cy”.</span></p><p class="z-caps" aria-hidden="true">STO RAZY POWIEDZIAŁXM TO W GŁOWIE: „POTRZEBUJĘ POMOCY”.</p></div><div class="zd zd-b" tabindex="0" role="button" aria-pressed="false"><p class="z-czarne"><span class="wi" style="--i:8">antydepre<em>S</em>anty</span> <span class="wi" style="--i:9">to</span> <span class="wi" style="--i:10">nie</span> <span class="wi" style="--i:11">porażka.</span> <span class="wi" style="--i:12">to</span> <span class="wi" style="--i:13">leki.</span></p><p class="z-caps" aria-hidden="true">ANTYDEPRESANTY TO NIE PORAŻKA. TO LEKI.</p></div></div></div>
+</article>
+<article class="karta k-li  t-czern" id="k-ciastko-duze-li" data-sek="liczby" style="--n:18">
+<p class="k-label">ciastko dooże · 210 × 130 × 80 mm · wnętrze</p>
+<div class="tresc"><div class="tresc-in">
+<p class="liczba">878 300</p>
+<div class="li-dol"><p class="wyj"><span class="wi" style="--i:3">878</span> <span class="wi" style="--i:4">300</span> <span class="wi" style="--i:5">pacjentów</span> <span class="wi" style="--i:6">miało</span> <span class="wi" style="--i:7">w</span> <span class="wi" style="--i:8">2024</span> <span class="wi" style="--i:9">r.</span> <span class="wi" style="--i:10">świadczenia</span> <span class="wi" style="--i:11">nfz</span> <span class="wi" style="--i:12">z</span> <span class="wi" style="--i:13">rozpoznaniem</span> <span class="wi" style="--i:14">depre<em>S</em>ji</span> <span class="wi" style="--i:15">(głównym</span> <span class="wi" style="--i:16">loob</span> <span class="wi" style="--i:17">współistniejącym).</span></p>
+<p class="zr">NFZ / Centrum e-Zdrowia, „NFZ o zdrowiu. Depresja”, 16 grudnia 2025 (dane za 2024 r.). <a href="https://ezdrowie.gov.pl/portal/home/badania-i-dane/zdrowe-dane/raporty/nfz-o-zdrowiu-depresja" rel="noopener noreferrer" target="_blank">źródło: ezdrowie.gov.pl (strona)</a></p></div>
+</div></div>
+</article>
+<span class="kotwica" id="ciastko-male"></span><article class="karta k-zd v-dol t-czerwien" id="k-ciastko-male-zd" data-sek="zdania" style="--n:10">
+<p class="k-label">ciastko małe · 130 × 130 × 80 mm · przód i bok</p>
+<div class="tresc"><div class="tresc-in"><div class="zd zd-a" tabindex="0" role="button" aria-pressed="false"><p class="z-czarne"><span class="wi" style="--i:0">sm<em>U</em>tek</span> <span class="wi" style="--i:1">mija.</span> <span class="wi" style="--i:2">ty</span> <span class="wi" style="--i:3">zostań.</span></p><p class="z-caps" aria-hidden="true">SMUTEK MIJA. TY ZOSTAŃ.</p></div><div class="zd zd-b" tabindex="0" role="button" aria-pressed="false"><p class="z-czarne"><span class="wi" style="--i:4">prośba</span> <span class="wi" style="--i:5">o</span> <span class="wi" style="--i:6">pomoc</span> <span class="wi" style="--i:7">to</span> <span class="wi" style="--i:8">też</span> <span class="wi" style="--i:9">odw<em>A</em>ga.</span></p><p class="z-caps" aria-hidden="true">PROŚBA O POMOC TO TEŻ ODWAGA.</p></div></div></div>
+</article>
+<article class="karta k-li v-prawo t-biel" id="k-ciastko-male-li" data-sek="liczby" style="--n:25">
+<p class="k-label">ciastko małe · 130 × 130 × 80 mm · wnętrze</p>
+<div class="tresc"><div class="tresc-in">
+<p class="liczba">35%</p>
+<div class="li-dol"><p class="wyj"><span class="wi" style="--i:3">35%</span> <span class="wi" style="--i:4">dorosłych</span> <span class="wi" style="--i:5">mówi,</span> <span class="wi" style="--i:6">że</span> <span class="wi" style="--i:7">obawa,</span> <span class="wi" style="--i:8">że</span> <span class="wi" style="--i:9">będą</span> <span class="wi" style="--i:10">postrzegani</span> <span class="wi" style="--i:11">jako</span> <span class="wi" style="--i:12">osoby</span> <span class="wi" style="--i:13">sł<em>A</em>be,</span> <span class="wi" style="--i:14">powstrzymała,</span> <span class="wi" style="--i:15">opóźniła</span> <span class="wi" style="--i:16">loob</span> <span class="wi" style="--i:17">zniechęciła</span> <span class="wi" style="--i:18">ich</span> <span class="wi" style="--i:19">do</span> <span class="wi" style="--i:20">skorzystania</span> <span class="wi" style="--i:21">z</span> <span class="wi" style="--i:22">profesjonalnej</span> <span class="wi" style="--i:23">pomocy</span> <span class="wi" style="--i:24">psychologicznej.</span></p>
+<p class="zr">Instytut Psychologii PAN, „Psychologia dla Społeczeństwa. Podsumowanie efektów projektu”, 2026. Badanie CAPI na reprezentatywnej próbie dorosłych, N = 1104; odpowiedzi „trochę” i „bardzo”. <a href="https://zdrowie.psych.pan.pl/wp-content/uploads/2026/05/Raport-podsumowujacy.pdf" rel="noopener noreferrer" target="_blank">źródło: zdrowie.psych.pan.pl (pdf)</a></p></div>
+</div></div>
+</article>
+<span class="kotwica" id="napoleonka"></span><article class="karta k-zd v-gora t-czern" id="k-napoleonka-zd" data-sek="zdania" style="--n:11">
+<p class="k-label">napoleonka · 150 × 60 × 55 mm · przód i bok</p>
+<div class="tresc"><div class="tresc-in"><div class="zd zd-a" tabindex="0" role="button" aria-pressed="false"><p class="z-czarne"><span class="wi" style="--i:0">nie</span> <span class="wi" style="--i:1">każdy</span> <span class="wi" style="--i:2">oośmiech</span> <span class="wi" style="--i:3">znaczy,</span> <span class="wi" style="--i:4">że</span> <span class="wi" style="--i:5">je<em>S</em>t</span> <span class="wi" style="--i:6">dobrze.</span></p><p class="z-caps" aria-hidden="true">NIE KAŻDY UŚMIECH ZNACZY, ŻE JEST DOBRZE.</p></div><div class="zd zd-b" tabindex="0" role="button" aria-pressed="false"><p class="z-czarne"><span class="wi" style="--i:7">lęk</span> <span class="wi" style="--i:8">to</span> <span class="wi" style="--i:9">nie</span> <span class="wi" style="--i:10">wymy<em>S</em>ł.</span></p><p class="z-caps" aria-hidden="true">LĘK TO NIE WYMYSŁ.</p></div></div></div>
+</article>
+<article class="karta k-li  t-czerwien" id="k-napoleonka-li" data-sek="liczby" style="--n:17">
+<p class="k-label">napoleonka · 150 × 60 × 55 mm · wnętrze</p>
+<div class="tresc"><div class="tresc-in">
+<p class="liczba">8 541 951</p>
+<div class="li-dol"><p class="wyj"><span class="wi" style="--i:3">8</span> <span class="wi" style="--i:4">541</span> <span class="wi" style="--i:5">951</span> <span class="wi" style="--i:6">dni</span> <span class="wi" style="--i:7">zwolnień</span> <span class="wi" style="--i:8">lekarskich</span> <span class="wi" style="--i:9">z</span> <span class="wi" style="--i:10">powodoo</span> <span class="wi" style="--i:11">depre<em>S</em>ji</span> <span class="wi" style="--i:12">(F32,</span> <span class="wi" style="--i:13">F33)</span> <span class="wi" style="--i:14">w</span> <span class="wi" style="--i:15">2024</span> <span class="wi" style="--i:16">r.</span></p>
+<p class="zr">Dane ZUS w raporcie NFZ / Centrum e-Zdrowia „NFZ o zdrowiu. Depresja”, 16 grudnia 2025, wykres 3.2. <a href="https://ezdrowie.gov.pl/portal/home/badania-i-dane/zdrowe-dane/raporty/nfz-o-zdrowiu-depresja" rel="noopener noreferrer" target="_blank">źródło: ezdrowie.gov.pl (strona)</a></p></div>
+</div></div>
+</article>
+<span class="kotwica" id="kostka"></span><article class="karta k-zd v-dol t-biel" id="k-kostka-zd" data-sek="zdania" style="--n:10">
+<p class="k-label">kostka · 90 × 90 × 90 mm · przód i bok</p>
+<div class="tresc"><div class="tresc-in"><div class="zd zd-a" tabindex="0" role="button" aria-pressed="false"><p class="z-czarne"><span class="wi" style="--i:0">m<em>A</em>łe</span> <span class="wi" style="--i:1">rzeczy</span> <span class="wi" style="--i:2">się</span> <span class="wi" style="--i:3">liczą.</span> <span class="wi" style="--i:4">ty</span> <span class="wi" style="--i:5">też.</span></p><p class="z-caps" aria-hidden="true">MAŁE RZECZY SIĘ LICZĄ. TY TEŻ.</p></div><div class="zd zd-b" tabindex="0" role="button" aria-pressed="false"><p class="z-czarne"><span class="wi" style="--i:6">terapia</span> <span class="wi" style="--i:7">to</span> <span class="wi" style="--i:8">nie</span> <span class="wi" style="--i:9">w<em>S</em>tyd.</span></p><p class="z-caps" aria-hidden="true">TERAPIA TO NIE WSTYD.</p></div></div></div>
+</article>
+<article class="karta k-li v-prawo t-czern" id="k-kostka-li" data-sek="liczby" style="--n:18">
+<p class="k-label">kostka · 90 × 90 × 90 mm · wnętrze</p>
+<div class="tresc"><div class="tresc-in">
+<p class="liczba">57%</p>
+<div class="li-dol"><p class="wyj"><span class="wi" style="--i:3">57%</span> <span class="wi" style="--i:4">dorosłych</span> <span class="wi" style="--i:5">mówi,</span> <span class="wi" style="--i:6">że</span> <span class="wi" style="--i:7">nikt</span> <span class="wi" style="--i:8">z</span> <span class="wi" style="--i:9">ich</span> <span class="wi" style="--i:10">otoczenia</span> <span class="wi" style="--i:11">nie</span> <span class="wi" style="--i:12">chorował</span> <span class="wi" style="--i:13">ani</span> <span class="wi" style="--i:14">nie</span> <span class="wi" style="--i:15">chorooje</span> <span class="wi" style="--i:16">na</span> <span class="wi" style="--i:17">depre<em>S</em>ję.</span></p>
+<p class="zr">CBOS, „Depresja w doświadczeniach i opiniach”, Komunikat z badań nr 157/2021. Badanie 4–14 listopada 2021, N = 1100. <a href="https://www.cbos.pl/SPISKOM.POL/2021/K_157_21.PDF" rel="noopener noreferrer" target="_blank">źródło: cbos.pl (pdf)</a></p></div>
+</div></div>
+</article>
+<section class="sc fundacja" id="fundacja" data-sek="fundacja" aria-labelledby="h-fundacja">
+<h2 class="k-label" id="h-fundacja">bok: partner kampanii</h2>
+<div class="f-glowa">
+<div class="f-lewa">
+<p class="fund-nad"><span class="wi" style="--i:0">kampania</span> <span class="wi" style="--i:1">we</span> <span class="wi" style="--i:2">współpracy</span> <span class="wi" style="--i:3">z</span></p>
+<p class="f-opis">fundacja ośrodek relacje na rzecz rozwoju psychiatrii dziecięcej powstała jesienią 2021 rokoo w warszawie. założył ją ośrodek relacje, prywatny ośrodek, który diagnozooje i leczy zaboorzenia psychiczne dzieci, młodzieży i dorosłych.</p>
+<p class="krs">krs 0000933913 · warszawa</p>
+</div>
+<img class="fund-logo" src="/lookoolus/assets/relacje.svg" width="3540" height="1750" alt="Fundacja Ośrodek Relacje na rzecz rozwoju psychiatrii dziecięcej">
+</div>
+<blockquote class="f-cytat"><p>„…aby każde dziecko i jego rodzina miały dostęp do kompleksowej opieki psychiatrycznej”</p><small>z misji fundacji</small></blockquote>
+<ol class="f-co"><li>dofinansowooje diagnozę i terapię dzieci i młodzieży oraz terapię rodzinną.</li><li>prowadzi w szkołach programy diagnostyczne, żeby wcześnie zaooważyć troodności dzieci.</li><li>szkoli psychologów, pedagogów i naooczycieli: warsztaty, szkolenia, webinary.</li><li>wspiera standardy opieki psychiatrycznej dzieci i młodzieży oparte na współczesnej wiedzy.</li></ol>
+<ul class="f-linki"><li style="--i:0"><a href="https://fundacjaor.org.pl/" rel="noopener noreferrer" target="_blank"><span>strona fundacji</span><small>fundacjaor.org.pl</small></a></li><li style="--i:1"><a href="https://fundacjaor.org.pl/o-fundacji/" rel="noopener noreferrer" target="_blank"><span>misja, cele, zarząd</span><small>o fundacji</small></a></li><li style="--i:2"><a href="https://fundacjaor.org.pl/nasze-dzialania/" rel="noopener noreferrer" target="_blank"><span>co robi fundacja</span><small>nasze działania</small></a></li><li style="--i:3"><a href="https://fundacjaor.org.pl/jak-mozesz-pomoc/" rel="noopener noreferrer" target="_blank"><span>jak wesprzeć fundację</span><small>jak możesz pomóc</small></a></li><li style="--i:4"><a href="mailto:biuro@fundacjaor.org.pl"><span>napisz do fundacji</span><small>biuro@fundacjaor.org.pl</small></a></li></ul>
+</section>
+<section class="sc spod" id="spod" data-sek="spod" aria-labelledby="h-spod">
+<h2 class="k-label" id="h-spod">dno: spód poodełka</h2>
+<div class="spod-uklad">
+<figure class="dno"><img src="/lookoolus/assets/dno-qr.svg" width="600" height="600" alt="spód poodełka: kod QR do tej strony, a w środkoo kodoo podpisy">
+<figcaption>ten kod jest na spodzie każdego poodełka lookoolus. prowadzi tootaj.</figcaption></figure>
+<ul class="kto"><li class="k-lukullus"><img src="/lookoolus/assets/lukullus.svg" width="540" height="70" alt="LUKULLUS"><span class="rola">cookiernia warszawska od 1946</span></li><li class="plus" aria-hidden="true">+</li><li class="k-podpis"><img src="/lookoolus/assets/podpis.svg" width="1206" height="377" alt="stanisław szpineta"><span class="rola">projekt kampanii i opakowań</span></li><li class="plus" aria-hidden="true">+</li><li class="k-as"><img src="/lookoolus/assets/as-inter-box.svg" width="3072" height="2871" alt="AS Inter-Box"><span class="rola">drookarnia opakowań</span></li><li class="plus" aria-hidden="true">+</li><li class="k-relacje"><img src="/lookoolus/assets/relacje.svg" width="3540" height="1750" alt="Fundacja Ośrodek Relacje"><span class="rola">partner kampanii</span></li></ul>
+</div>
+</section>
+<footer class="stopka">
+<img src="/lookoolus/assets/logo.svg" width="160" height="160" alt="lookoolus">
+<p>lookoolus, 2027.<br>ta strona nie zbiera żadnych danych o odwiedzających.</p>
+</footer>
+</main>
+<div class="oko" aria-hidden="true"></div>
+<script>window.__NAZWY={"kampania": "lookoolus", "zdania": "zdania", "liczby": "liczby", "numery": "noomery", "fundacja": "partner", "spod": "spód"};</script>
+<script>/* lookoolus: zachowanie strony. bez zewnętrznych skryptów, bez statystyk odwiedzin.
+   v3 (7.12): karty pudełek dopasowane do ekranu, wejścia z uderzeniem, spis = chowana zakładka z wykrojnikiem w rogu.
+   Animacja bez przycisków: dźwięk domyślnie (albo od pierwszego gestu, gdy przeglądarka blokuje), po końcu strona sama jedzie dalej. */
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  var zrzut = /[?&]zrzut=(\d+)/.exec(location.search);   // tryb do zrzutów całej strony: stała wysokość kart, stan końcowy
+  if (zrzut) { root.classList.add('zrzut'); root.style.setProperty('--zh', zrzut[1] + 'px'); }
+  var bezRuchu = !!zrzut || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (zrzut) root.classList.remove('js');
+  var dotyk = window.matchMedia('(pointer: coarse)').matches;
+  var IO = 'IntersectionObserver' in window;
+  var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
+  var NAZWY = window.__NAZWY || {};
+
+  /* ---------- wieko: animacja. bez przycisków; dźwięk domyślnie; po końcu strona sama jedzie dalej ---------- */
+  var intro = document.getElementById('intro');
+  var film = document.getElementById('film');
+  if (window.__INTRO_B64 && film) {                      // wersja w jednym pliku: film z base64 jako blob (iOS nie gra z data:)
+    try {
+      var bin = atob(window.__INTRO_B64), buf = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+      film.src = URL.createObjectURL(new Blob([buf], { type: 'video/mp4' }));
+    } catch (e) { intro.classList.add('bez-ruchu', 'koniec'); }
+  }
+  function stop() { intro.classList.add('bez-ruchu', 'koniec'); }
+  // przeglądarki nie wpuszczają dźwięku bez gestu: najpierw próba z dźwiękiem, a jak odmówią, film gra cicho,
+  // a dźwięk włącza się przy pierwszym dotknięciu, kliknięciu albo klawiszu (dopóki film jeszcze trwa)
+  function czekajNaGest() {
+    var zdarzenia = ['pointerdown', 'touchstart', 'keydown'];
+    function odblokuj() {
+      zdarzenia.forEach(function (z) { window.removeEventListener(z, odblokuj, true); });
+      if (!film.ended && !film.paused) film.muted = false;
+    }
+    zdarzenia.forEach(function (z) { window.addEventListener(z, odblokuj, true); });
+  }
+  function graj() {
+    film.muted = false;
+    var p = film.play();
+    if (p && p.catch) p.catch(function () {
+      film.muted = true;
+      var q = film.play();
+      if (q && q.catch) q.catch(stop);
+      czekajNaGest();
+    });
+  }
+  // adres z #<pudełko> (np. kod z dna tortu: …/lookoolus#tort): najpierw animacja, potem prosto na ścianki tego pudełka
+  var PUDELKA = ['tort', 'tarta', 'ciastko-duze', 'ciastko-male', 'napoleonka', 'kostka'];
+  var celPoIntro = 'kampania', hash = decodeURIComponent(location.hash.slice(1));
+  if (PUDELKA.indexOf(hash) >= 0 && !bezRuchu && document.getElementById(hash)) {
+    celPoIntro = hash;
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    window.scrollTo(0, 0);
+    window.addEventListener('load', function () { window.scrollTo(0, 0); });
+  }
+  if (film) {
+    if (bezRuchu) { film.removeAttribute('autoplay'); film.pause(); stop(); }
+    else { film.pause(); film.currentTime = 0; graj(); }
+    film.addEventListener('ended', function () {
+      intro.classList.add('koniec');
+      if (window.scrollY < intro.offsetHeight * 0.5) {     // nikt nie przewinął: strona sama przechodzi dalej
+        var k = document.getElementById(celPoIntro);
+        window.scrollTo({ top: k.getBoundingClientRect().top + window.scrollY, behavior: 'smooth' });
+      }
+    });
+    if ('IntersectionObserver' in window) {              // ktoś przewinął w trakcie: film i dźwięk się zatrzymują
+      new IntersectionObserver(function (w) {
+        if (!w[0].isIntersecting && !film.paused) { film.pause(); intro.classList.add('koniec'); }
+      }, { threshold: 0.15 }).observe(intro);
+    }
+  }
+
+  /* ---------- dopasowanie: napisy wypełniają kartę (jak fitBlock na pudełkach) ---------- */
+  function dopasujKarte(k) {
+    var t = k.querySelector('.tresc'), w = k.querySelector('.tresc-in');
+    var cs = getComputedStyle(t);
+    var H = t.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), W = t.clientWidth, lo = 16, hi = Math.min(W * 0.34, H * 0.6);
+    var szerokie = $$('.z-czarne, .ll, .look-pod', w);
+    function miesci() {
+      if (w.offsetHeight > H) return false;
+      for (var j = 0; j < szerokie.length; j++) if (szerokie[j].scrollWidth > W + 2 || szerokie[j].offsetWidth > W + 2) return false;
+      return true;
+    }
+    for (var n = 0; n < 20; n++) {
+      var mid = (lo + hi) / 2;
+      w.style.fontSize = mid + 'px';
+      if (miesci()) lo = mid; else hi = mid;
+    }
+    w.style.fontSize = Math.floor(lo) + 'px';
+  }
+  function dopasujLiczbe(k) {
+    var t = k.querySelector('.tresc'), l = k.querySelector('.liczba'), dol = k.querySelector('.li-dol');
+    l.style.fontSize = '100px';
+    var szer = l.offsetWidth || 1;
+    var wolne = t.clientHeight - dol.offsetHeight - 20;
+    l.style.fontSize = Math.floor(Math.max(40, Math.min(100 * t.clientWidth * 0.99 / szer, wolne / 0.82))) + 'px';
+  }
+  function dopasujNumery() {                              // cztery numery zawsze w tym samym stopniu
+    var nr = $$('.nr');
+    if (!nr.length) return;
+    var W = nr[0].parentNode.clientWidth, max = 1;
+    nr.forEach(function (n) { n.style.fontSize = '100px'; max = Math.max(max, n.scrollWidth); });
+    var fs = Math.floor(Math.min(100 * W * 0.98 / max, 190));
+    nr.forEach(function (n) { n.style.fontSize = fs + 'px'; });
+  }
+  var szerokosc = 0;
+  function dopasuj(wymus) {
+    var W = root.clientWidth;
+    if (!wymus && W === szerokosc) return;                // pasek adresu w telefonie zmienia tylko wysokość
+    szerokosc = W;
+    $$('.k-zd, .k-look').forEach(dopasujKarte);
+    $$('.k-li').forEach(dopasujLiczbe);
+    dopasujNumery();
+  }
+  dopasuj(true);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { dopasuj(true); });
+  var tR;
+  window.addEventListener('resize', function () { clearTimeout(tR); tR = setTimeout(function () { dopasuj(false); }, 150); });
+
+  /* ---------- wejścia z uderzeniem ---------- */
+  var wejscia = $$('.karta, .numery, .fundacja');
+  if (IO && !bezRuchu) {
+    var obsW = new IntersectionObserver(function (wpisy) {
+      wpisy.forEach(function (w) {
+        if (!w.isIntersecting) return;
+        w.target.classList.add('jest');
+        obsW.unobserve(w.target);
+      });
+    }, { rootMargin: '0px 0px -42% 0px' });               // start, gdy góra karty minie 58% ekranu (działa też dla wysokich sekcji)
+    wejscia.forEach(function (el) { obsW.observe(el); });
+  } else {
+    wejscia.forEach(function (el) { el.classList.add('jest'); });
+  }
+
+  /* ---------- opis kampanii: słowa wskakują z bieli w czerń, gdy mijają linię ekranu ---------- */
+  var slowaOpisu = $$('.opis .wi');
+  var czeka = false;
+  function ciemnij() {
+    czeka = false;
+    var granica = (window.innerHeight || root.clientHeight) * 0.8;
+    for (var i = 0; i < slowaOpisu.length; i++) slowaOpisu[i].classList.toggle('on', bezRuchu || slowaOpisu[i].getBoundingClientRect().top < granica);
+  }
+
+  /* ---------- nawigacja: która ścianka teraz ---------- */
+  var otw = document.getElementById('otworz-spis');
+  var sekcje = $$('main [data-sek]');
+  var sciany = $$('.wykroj .f');
+  var teraz = null;
+  function ktora() {
+    var linia = (window.innerHeight || root.clientHeight) * 0.45, cel = 'kampania';
+    for (var i = 0; i < sekcje.length; i++) if (sekcje[i].getBoundingClientRect().top <= linia) cel = sekcje[i].getAttribute('data-sek');
+    if (cel === teraz) return;
+    teraz = cel;
+    sciany.forEach(function (f) { f.classList.toggle('teraz', f.getAttribute('data-sek') === cel); });
+    otw.setAttribute('aria-label', 'spis: rozłożone poodełko, teraz: ' + (NAZWY[cel] || cel));
+  }
+  function przewijanie() { if (!czeka) { czeka = true; requestAnimationFrame(function () { ciemnij(); ktora(); }); } }
+  window.addEventListener('scroll', przewijanie, { passive: true });
+  ciemnij(); ktora();
+
+  /* chowana zakładka: mały wykrojnik w rogu rozwija duży na cały ekran */
+  var spis = document.getElementById('spis');
+  function otworz() { spis.hidden = false; otw.setAttribute('aria-expanded', 'true'); root.style.overflow = 'hidden'; var f = spis.querySelector('a.f'); if (f) f.focus(); }
+  function zamknij(wroc) { spis.hidden = true; otw.setAttribute('aria-expanded', 'false'); root.style.overflow = ''; if (wroc) otw.focus(); }
+  otw.addEventListener('click', otworz);
+  document.getElementById('zamknij').addEventListener('click', function () { zamknij(true); });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('.wykroj a.f, .spis-logo, .spis .pomoc') : null;
+    if (!a) return;
+    e.preventDefault();
+    if (!spis.hidden) zamknij(false);
+    var cel = document.querySelector(a.getAttribute('href'));
+    if (cel) window.scrollTo({ top: cel.getBoundingClientRect().top + window.scrollY, behavior: bezRuchu ? 'auto' : 'smooth' });
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !spis.hidden) zamknij(true); });
+
+  /* ---------- zdania: oczy „oo” odsłaniają warstwę wersalików pod spodem ---------- */
+  var zd = $$('.zd');
+  var oko = document.querySelector('.oko');
+  function ustaw(el, x, y) { el.style.setProperty('--x', x + 'px'); el.style.setProperty('--y', y + 'px'); }
+  if (!dotyk) {
+    $$('.k-zd').forEach(function (k) {
+      k.addEventListener('pointermove', function (e) {
+        var r0 = 0;
+        $$('.zd', k).forEach(function (z) {
+          var c = z.querySelector('.z-caps'), r = c.getBoundingClientRect(), b = z.getBoundingClientRect();
+          var nad = e.clientY > b.top - 40 && e.clientY < b.bottom + 40;
+          if (nad) { ustaw(z, e.clientX - r.left, e.clientY - r.top); r0 = parseFloat(getComputedStyle(c).fontSize) * 0.8; }
+          z.classList.toggle('patrzy', nad);
+        });
+        if (oko) {
+          oko.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px)';
+          oko.style.setProperty('--or', (r0 || 40) + 'px');
+          oko.style.color = getComputedStyle(k).color;
+          oko.classList.add('widac');
+        }
+      });
+      k.addEventListener('pointerleave', function () {
+        $$('.zd', k).forEach(function (z) { z.classList.remove('patrzy'); });
+        if (oko) oko.classList.remove('widac');
+      });
+    });
+  }
+  zd.forEach(function (z) {
+    function przelacz() { var on = z.classList.toggle('odkryte'); z.setAttribute('aria-pressed', String(on)); }
+    z.addEventListener('click', przelacz);
+    z.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); przelacz(); } });
+  });
+
+  // test: ?skok=<id>&dy=<px> przewija po załadowaniu (zrzuty ruchu bez widocznego okna)
+  var skok = /[?&]skok=([a-z]+)(?:&dy=(-?\d+))?/.exec(location.search);
+  if (skok) setTimeout(function () {
+    var el = document.getElementById(skok[1]);
+    if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY + (+skok[2] || 0));
+  }, 300);
+})();
+</script>
+</body>
+</html>
