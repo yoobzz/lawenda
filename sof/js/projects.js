@@ -644,8 +644,8 @@ const YEAR2 = [
   "course": "warsztaty mistrzowskie z Alicją Wysocką",
   "kind": "oczyszczacz powietrza noszony na szyi · projekt spekulatywny + model 3d",
   "text": "urządzenie na kark, które czyści powietrze i pachnie sosną. wyszło z opowiadania o roku 2400, kiedy ludzie pracują pod ziemią w serwerowniach. model 3d składa się podczas przewijania.",
-  "video": "/portfolio/assets/bor-film/model.mp4",
-  "poster": "/portfolio/assets/bor-film/model.jpg",
+  "video": "/sof/assets/bor-film/model.mp4",
+  "poster": "/sof/assets/bor-film/model.jpg",
   "href": "/portfolio/bor/"
  }
 ];

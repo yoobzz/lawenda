@@ -1,4 +1,7 @@
 {
+  "redirects": [
+    { "source": "/portfolio/assets/:katalog(16szkicow|adobe2|analiza-zdjec|archiwum-granic|bio|bor-film|ceramika|czajnik|dokumentacja-terenowa|dziennik|esej|fotografia|granica|icu|kartkowka3d|kompetencje|kompozycje|krawiectwo|ladowarka|metamorfoza|moodboard|naczynie-subd|narzedzia-cyfrowe|piekloniebo|piosenka|probnik|projekt-wspolny|prototypowanie|pustka|rysunek|rysunek2|sitodruk|struktura|yoobilizery|znak-drogowy)/:plik*", "destination": "/sof/assets/:katalog/:plik*", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/g/:code", "destination": "/gate.html" },
     { "source": "/admin", "destination": "/admin.html" },

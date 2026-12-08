@@ -1,0 +1,78 @@
+/* staś szpineta — sceny ze znaczków (z teledysku „creeks”, kopia z okienko/css/teczka.css)
+   kolory z --tlo --znak --akcent; tunel i słońce wychodzą ze środka wizjera (--vf-cx, --vf-cy) */
+
+.tlo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  font-family: var(--kroj);
+  font-weight: 500;
+  line-height: 1;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@keyframes obrot { to { transform: rotate(360deg); } }
+
+/* gwiazdki na kobalcie */
+.tlo-kwiaty { background: var(--tlo, #1f33ff); color: var(--znak, #ffc2e2); }
+.kw { position: absolute; text-align: center; transform-origin: 50% 37%; animation: obrot 80s linear infinite; }
+.kw.wstecz { animation-direction: reverse; }
+.kw.czarny { color: var(--akcent, #0b0b0b); }
+.kd { position: absolute; color: var(--akcent, #0b0b0b); }
+
+/* żółty tunel na morskim */
+.tlo-tunel { background: var(--tlo, #0b3d3a); color: var(--znak, #ffd400); }
+.tlo-tunel.bialy { color: var(--akcent, #fff); }
+
+.ra {
+  position: absolute;
+  left: var(--vf-cx, 50%);
+  top: var(--vf-cy, 50%);
+  width: var(--okno-w);
+  height: var(--okno-h);
+  margin: calc(var(--okno-h) / -2) 0 0 calc(var(--okno-w) / -2);
+  animation: lot 3.6s linear infinite;
+}
+
+@keyframes lot { from { transform: scale(1.02); } to { transform: scale(3.6); } }
+
+.rg, .rd { position: absolute; left: 0; right: 0; height: 0.94em; overflow: hidden; white-space: nowrap; line-height: 0.94; letter-spacing: -0.06em; }
+.rg { top: -0.47em; }
+.rd { bottom: -0.47em; }
+.rl, .rp { position: absolute; top: 0; bottom: 0; width: 0.62em; overflow: hidden; white-space: pre; line-height: 0.69; text-align: center; }
+.rl { left: -0.31em; }
+.rp { right: -0.31em; }
+
+/* słońce z gwiazdki na miętowym */
+.tlo-slonce { background: var(--tlo, #cdefe0); color: var(--znak, #0f5132); }
+.sl { position: absolute; left: var(--vf-cx, 50%); top: var(--vf-cy, 50%); width: 0; height: 0; animation: wschod 8s cubic-bezier(0.16, 0.8, 0.3, 1) both; }
+@keyframes wschod { from { transform: translateY(var(--wsch)); } to { transform: none; } }
+.sl-o, .sl-prom { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.sl-o { animation: obrot 320s linear infinite reverse; }
+.sl-prom span { position: absolute; left: -2em; top: -0.55em; width: 4em; height: 1.1em; line-height: 1.1; text-align: center; white-space: pre; font-weight: 300; }
+.sl-prom span.koral { color: var(--akcent, #ff6b4a); }
+.sl-gw { position: absolute; text-align: center; font-weight: 400; transform-origin: 50% 36%; animation: obrot 200s linear infinite; }
+.sl-drugie { position: absolute; left: 0; top: -0.08em; color: var(--akcent, #ff6b4a); animation: przelot 16s linear infinite; }
+@keyframes przelot { 0% { transform: translateX(110vw); } 38%, 100% { transform: translateX(-60vw); } }
+
+/* granatowa matryca krzyżyków */
+.tlo-matryca { background: var(--tlo, #050a1f); color: var(--znak, #1c2b55); }
+.mx { position: absolute; transition: color 0.12s; }
+
+/* czarne strzałki na lawendzie */
+.tlo-strzalki { background: var(--tlo, #b8a0d6); color: var(--znak, #1a1a1a); }
+.sz { position: absolute; left: -12vw; white-space: nowrap; animation: dryf 22s ease-in-out infinite alternate; }
+.sz:nth-child(even) { animation-direction: alternate-reverse; }
+.sz span { display: inline-block; text-align: center; transition: transform 0.14s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.tlo-strzalki.odwr .sz span { transform: scaleX(-1); }
+@keyframes dryf { from { transform: translateX(-10vw); } to { transform: translateX(0); } }
+
+/* błyski z yoobilizera */
+.blysk { position: fixed; inset: 0; z-index: 40; display: none; pointer-events: none; }
+.blysk.w { display: block; }
+.blysk img { width: 100%; height: 100%; object-fit: cover; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tlo * { animation: none !important; }
+}

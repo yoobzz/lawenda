@@ -2,130 +2,89 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>staś szpineta — .PORTFOLIO*</title>
-<meta name="description" content="staś szpineta — portfolio projektowe, School of Form">
+<meta name="description" content="stanisław szpineta — graphic designer, brand creative, content creator. portfolio 2026.">
+<meta name="theme-color" content="#b8a0d6">
 <meta name="robots" content="noindex, nofollow, noarchive">
-<link rel="stylesheet" href="/portfolio/css/style.css">
+<script>
+  /* start zagra: chowamy napisy jeszcze przed pierwszym obrazem (bez mignięcia) */
+  (function () {
+    try {
+      var wymus = window.location.search.indexOf('start') > -1;
+      var byl = window.sessionStorage.getItem('uklad1-wstep') === '1';
+      var spokoj = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!spokoj && !window.location.hash && (wymus || !byl)) document.documentElement.classList.add('wstep');
+    } catch (e) { /* bez pamięci sesji: start bez chowania */ }
+  })();
+</script>
+<link rel="stylesheet" href="/portfolio/css/sceny.css">
+<link rel="stylesheet" href="/portfolio/css/strona.css">
+<link rel="stylesheet" href="/portfolio/css/podstrona.css">
+<link rel="preload" as="image" href="/portfolio/assets/ja/stas.jpg">
 </head>
 <body>
 
-<!-- ================= COVER ================= -->
-<section class="cover" id="top">
-  <span class="ascii tl">&ldquo;~||-</span>
-  <span class="ascii tr">_^+*.</span>
-  <header class="cover-name">
-    <h1><span class="sup">staś</span>szpineta</h1>
-    <p class="idx">[idx.0125-0226]</p>
-  </header>
-  <div class="cover-title">
-    <p class="mirror" aria-hidden="true">portfolio</p>
-    <h2 class="big-title" id="bigTitle">.PORTFOLIO*</h2>
-  </div>
-  <footer class="cover-foot">
-    <p class="ascii-line" id="asciiLine">~+_+~/&bdquo;-&bdquo;*+*^_^+~+</p>
-    <p class="site">www.szpineta.com</p>
-  </footer>
-  <button class="scroll-hint" data-goto="#bio" aria-label="dalej">&darr;</button>
-</section>
+<!-- tło ze znaczków na cały ekran; scena i kolory zmieniają się twardym cięciem na każdą pracę -->
+<div class="scena" id="scena" aria-hidden="true"></div>
 
-<!-- ================= BIO ================= -->
-<section class="bio" id="bio">
-  <span class="ascii tl">.*+^_</span>
-  <span class="ascii tr">-||~&rdquo;</span>
-  <span class="side-label left"><b>bio</b>&nbsp;<i>01</i></span>
-  <div class="bio-grid">
-    <figure>
-      <img src="/portfolio/assets/bio/bio.jpg" alt="staś szpineta">
-      <figcaption>szpineta.com</figcaption>
-    </figure>
-    <div class="bio-text">
-      <h3 class="accent">hej.</h3>
-      <p>nazywam się staś. studiuję projektowanie w School of Form (SWPS)
-      w Warszawie. robię rzeczy rękami i komputerem &mdash; ceramikę,
-      krawiectwo, prototypy, modele 3D, grafikę. to portfolio jest
-      archiwum studiów i rzeczy robionych poza nimi: procesów, błędów
-      i tego, co z nich wyszło.</p>
-      <ul class="contact-mini">
-        <li><b>web</b> szpineta.com</li>
-        <li><b>ig</b> s.sz_archive</li>
-      </ul>
-    </div>
-  </div>
-  <span class="pagenum">3</span>
-</section>
+<header class="gora">
+  <a class="logo wyc" href="#start" data-krok="0" aria-label="staś szpineta: początek"><span class="sup">staś</span>szpineta</a>
+  <nav class="menu" aria-label="strona">
+    <a class="wyc" href="#prace" data-krok="1">prace <i>12</i></a>
+    <a class="wyc" href="#o-mnie" data-krok="13">o mnie</a>
+    <a class="wyc" href="#kontakt" data-krok="14">kontakt</a>
+  </nav>
+</header>
 
-<!-- ================= PROJEKTY INDEX ================= -->
-<section class="index" id="projekty">
-  <span class="ascii tl">&ldquo;~||-</span>
-  <span class="ascii tr">_^+*.</span>
-  <span class="side-label left"><b>projekty</b>&nbsp;<i>02</i></span>
-  <div class="years-wrap">
-    <div class="years" role="tablist" aria-label="lata studiów i projekty własne" id="yearTabs">
-      <button class="year-tab" type="button" role="tab" id="tab-rok-1" aria-controls="rok-1" aria-selected="false" data-key="rok-1"><span class="yt-num">1</span><span class="yt-txt"><span class="yt-word" data-word="rok">rok</span><span class="yt-meta">2025/26</span></span></button>
-      <button class="year-tab" type="button" role="tab" id="tab-rok-2" aria-controls="rok-2" aria-selected="true" data-key="rok-2"><span class="yt-num">2</span><span class="yt-txt"><span class="yt-word" data-word="rok">rok</span><span class="yt-meta">2026/27</span></span></button>
-      <button class="year-tab" type="button" role="tab" id="tab-poza" aria-controls="poza" aria-selected="false" data-key="poza"><span class="yt-num">*</span><span class="yt-txt"><span class="yt-word" data-word="poza school of form">poza school of form</span><span class="yt-meta">projekty własne</span></span></button>
-      <span class="years-ink" aria-hidden="true"></span>
-    </div>
-    <div class="year-panel" role="tabpanel" id="rok-1" aria-labelledby="tab-rok-1" hidden><ol class="project-list" id="projectList"><!-- js --></ol></div>
-    <div class="year-panel" role="tabpanel" id="rok-2" aria-labelledby="tab-rok-2"><div id="year2"><!-- js --></div></div>
-    <div class="year-panel" role="tabpanel" id="poza" aria-labelledby="tab-poza" hidden><ol class="project-list" id="privateList"><!-- js --></ol></div>
-  </div>
-</section>
+<!-- stały spis prac (na telefonie: arkusz pod przyciskiem „spis”) -->
+<nav class="spis" id="spis" aria-label="spis prac"></nav>
 
-<!-- ================= WHY ================= -->
-<section class="why" id="why">
-  <span class="ascii tl">&ldquo;~||-</span>
-  <span class="ascii tr">_^+*.</span>
-  <div class="why-grid">
-    <div class="why-left accent">
-      <p>whY<br>Do<br>wE<br>MakE<br>tHiNgs</p>
-      <p>jusT<br>tO<br>bE<br>heRE</p>
-    </div>
-    <div class="why-right" id="whyWords">
-      <p>do u need to know?</p>
-      <p>es everyone nEed to knOw everyThing.?</p>
-      <p>keep names, faces, rules in our heads</p>
-      <p>systems, skills, explanations</p>
-      <p>unreadable, unuseful but clean</p>
-      <p class="gap">thrOwn here to bE?</p>
-      <p>maKe things,, even if they breAk</p>
-      <p>wrong, be oFf, be too much</p>
-      <p>without instructions or context</p>
-    </div>
-  </div>
-  <p class="site center">szpineta.com</p>
-</section>
-
-<!-- ================= KONTAKT ================= -->
-<section class="kontakt" id="kontakt">
-  <span class="side-label right"><b>kontakt</b>&nbsp;<i>03</i></span>
-  <ul class="contact-list">
-    <li><b>web</b><span>szpineta.com</span></li>
-    <li><b>ig</b><span><a href="https://instagram.com/s.sz_archive" target="_blank" rel="noopener">s.sz_archive</a></span></li>
-    <li><b>@</b><span><a href="mailto:stanislaw@szpineta.com">stanislaw@szpineta.com</a></span></li>
-    <li><b>+</b><span>48&thinsp;721&thinsp;707&thinsp;330</span></li>
-  </ul>
-  <span class="pagenum">&infin;</span>
-</section>
-
-<!-- ================= VIEWER ================= -->
-<div class="viewer" id="viewer" hidden>
-  <span class="ascii tl">&ldquo;~||-</span>
-  <span class="ascii tr">_^+*.</span>
-  <button class="viewer-close" id="viewerClose" aria-label="zamknij">&times;</button>
-  <span class="side-label right viewer-label" id="viewerLabel"></span>
-  <div class="viewer-track" id="viewerTrack"><!-- js --></div>
-  <div class="viewer-nav">
-    <button id="prevBtn" aria-label="poprzednia">&larr;</button>
-    <span class="viewer-count" id="viewerCount">1&thinsp;/&thinsp;1</span>
-    <button id="nextBtn" aria-label="następna">&rarr;</button>
-  </div>
-  <span class="pagenum viewer-pagenum" id="viewerPage">1</span>
-  <p class="site viewer-site">szpineta.com</p>
+<!-- wizjer: cztery narożniki ze znaczków, bez ramki i bez wypełnienia; przez niego przejeżdżają kadry -->
+<div class="wizjer" id="wizjer">
+  <span class="rog r-tl" aria-hidden="true"><b>"~||-</b></span>
+  <span class="rog r-tr" aria-hidden="true"><b>_^+*.</b></span>
+  <span class="rog r-bl" aria-hidden="true"><b>.*+^_</b></span>
+  <span class="rog r-br" aria-hidden="true"><b>-||~"</b></span>
+  <i class="krzyz k-tl" aria-hidden="true">+</i><i class="krzyz k-tr" aria-hidden="true">+</i>
+  <i class="krzyz k-bl" aria-hidden="true">+</i><i class="krzyz k-br" aria-hidden="true">+</i>
+  <div class="okno" id="okno" role="button" tabindex="0" aria-label="otwórz"></div>
 </div>
 
-<script src="/portfolio/js/projects.js"></script>
-<script src="/portfolio/js/main.js"></script>
+<div class="napisy">
+  <div class="podpis" id="podpis">
+    <p class="lustro" id="lustro" aria-hidden="true"><span>portfolio</span></p>
+    <p class="tytul" id="tytul"><span>.PORTFOLIO*</span></p>
+  </div>
+  <aside class="opis" id="opis" aria-live="polite"></aside>
+</div>
+
+<div class="dol">
+  <div class="postep wyc" id="postep" role="group" aria-label="postęp"></div>
+  <button class="dalej wyc" id="dalej" type="button"><span>przewiń</span> &darr;</button>
+</div>
+
+<!-- telefon: duże przyciski na dole ekranu -->
+<div class="pasek" id="pasek">
+  <button class="p-spis" id="pasek-spis" type="button" aria-expanded="false" aria-controls="spis">spis</button>
+  <p class="p-licznik" id="pasek-licznik"><b>00</b><span>/12</span><em id="pasek-znaki"></em></p>
+  <button class="p-otworz" id="pasek-otworz" type="button">dalej &darr;</button>
+</div>
+
+<!-- dla czytników i przewijania: jeden ekran przewijania na krok -->
+<main class="kroki" id="kroki"></main>
+
+<div class="kursor" id="kursor" aria-hidden="true"><span>otwórz</span></div>
+<div class="pod" id="pod" hidden></div>
+<div class="blysk" id="blysk" aria-hidden="true"><img id="blyskImg" alt=""></div>
+<div class="rozsypka" id="wstep" aria-hidden="true" hidden></div>
+
+<script src="/portfolio/js/dane.js"></script>
+<script src="/portfolio/js/tla.js"></script>
+<script src="/portfolio/js/blysk.js"></script>
+<script src="/portfolio/js/wizjer.js"></script>
+<script src="/portfolio/js/podstrona.js"></script>
+<script src="/portfolio/js/wstep.js"></script>
+<script src="/portfolio/js/strona.js"></script>
 </body>
 </html>

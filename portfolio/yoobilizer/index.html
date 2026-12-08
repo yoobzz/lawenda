@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!-- yoobilizer na żywo: wizualizer dźwięku na cały ekran (mikrofon albo demo do obwiedni nagrania, bez dźwięku) -->
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>yoobilizer na żywo — staś szpineta</title>
+<meta name="description" content="yoobilizer: wizualizer dźwięku w przeglądarce. spokój rysuje się cienko, na czarno-biało; mocne wejścia dają kolor.">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#050505">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; background: #050505; color: #f2f2f2; }
+  body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 700; -webkit-font-smoothing: antialiased; overflow: hidden; }
+  a, button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-decoration: none; }
+  :focus-visible { outline: 2px solid #b8a0d6; outline-offset: 3px; }
+  #yoobilizer { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .rog { position: fixed; z-index: 2; font-size: clamp(14px, 1.5vw, 21px); letter-spacing: 1px; pointer-events: none; }
+  .rog.tl { left: clamp(16px, 2.6vw, 42px); top: clamp(16px, 2.6vw, 42px); }
+  .rog.tr { right: clamp(16px, 2.6vw, 42px); top: clamp(16px, 2.6vw, 42px); }
+  .wroc { position: fixed; z-index: 3; left: clamp(16px, 2.6vw, 42px); top: calc(clamp(16px, 2.6vw, 42px) + 2.2em); font-size: clamp(15px, 1.25vw, 19px); }
+  .wroc:hover { color: #b8a0d6; }
+  .napis { position: fixed; z-index: 2; left: clamp(16px, 2.6vw, 42px); right: clamp(16px, 2.6vw, 42px); bottom: clamp(18px, 3vw, 48px); pointer-events: none; }
+  .lustro { display: inline-block; transform: rotate(180deg); color: #b8a0d6; font-size: clamp(16px, 2.2vw, 32px); }
+  h1 { font-size: clamp(56px, 11vw, 170px); line-height: 0.92; letter-spacing: -0.035em; }
+  .sterowanie { margin-top: 0.9em; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3em 1.4em; font-size: clamp(15px, 1.25vw, 19px); pointer-events: auto; }
+  .sterowanie button { min-height: 44px; opacity: 0.55; transition: opacity 0.2s; }
+  .sterowanie button.tu, .sterowanie button:hover { opacity: 1; }
+  #yb-stan { flex-basis: 100%; font-weight: 400; font-size: 0.85em; opacity: 0.7; }
+</style>
+</head>
+<body>
+<canvas id="yoobilizer"></canvas>
+<span class="rog tl" aria-hidden="true">"~||-</span>
+<span class="rog tr" aria-hidden="true">_^+*.</span>
+<a class="wroc" href="/portfolio#yoobilizer">&larr; wróć do portfolio</a>
+<div class="napis">
+  <p class="lustro" aria-hidden="true">yoobilizer</p>
+  <h1>yoobilizer</h1>
+  <div class="sterowanie">
+    <button type="button" id="yb-mikrofon">włącz mikrofon</button>
+    <button type="button" id="yb-demo" class="tu">demo</button>
+    <span id="yb-stan">demo: rysuje do nagrania, bez dźwięku</span>
+  </div>
+</div>
+<script src="/portfolio/js/yoobilizer.js"></script>
+</body>
+</html>

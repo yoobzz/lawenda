@@ -1,0 +1,382 @@
+/* staś szpineta — portfolio, układ 1 „wizjer ze znaczków”: strona główna
+   Jedna stała scena ze znaczków na cały ekran. Pośrodku wizjer z czterech narożników (jego znaczki ascii),
+   przez który przejeżdżają kadry: zdjęcie, 12 prac, o mnie, kontakt. Na dole wielki tytuł (najpierw .PORTFOLIO*),
+   po lewej stały spis prac, po prawej opis bieżącej pracy. Każdy napis jest „wycinanką” w kolorze tła sceny,
+   żeby był czytelny na znaczkach. Helvetica Neue 700, małe litery, numery w kolorze --num. */
+
+:root {
+  --kroj: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --tlo: #b8a0d6;
+  --tekst: #111111;
+  --num: #ffffff;
+  --pad: clamp(16px, 2.6vw, 42px);
+  --kol: clamp(190px, 17vw, 268px);
+  --kol-top: 110px;
+  --dol-h: 58px;
+  --t: 120px;
+  --t-max: 120px;
+  --ruch: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { background: var(--tlo); -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--kroj);
+  font-weight: 700;
+  color: var(--tekst);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--num); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* wycinanka: napis wycięty z tła sceny */
+.wyc, .wyc-w > span {
+  background: var(--tlo);
+  padding: 0.14em 0.36em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* ---------- scena ---------- */
+
+.scena { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: var(--tlo); }
+
+/* ---------- góra: podpis i menu ---------- */
+
+.gora {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: calc(var(--pad) * 0.62) var(--pad) 0;
+  pointer-events: none;
+}
+.gora a { pointer-events: auto; }
+.logo { font-size: clamp(20px, 1.85vw, 28px); letter-spacing: -0.02em; line-height: 1.1; }
+.logo .sup { font-size: 0.55em; font-weight: 400; vertical-align: 0.62em; margin-right: 1px; }
+.menu { display: flex; gap: 8px; }
+.menu a { font-size: clamp(14px, 1.1vw, 17px); transition: letter-spacing 0.4s var(--ruch); }
+.menu a:hover { letter-spacing: 0.12em; }
+.menu i { font-style: normal; color: var(--num); }
+/* podpis i menu na łatce w kolorze sceny: znaczki sceny (np. słońce) nie wchodzą pod litery */
+.logo, .menu a { background: var(--tlo); padding: 0.06em 0.24em; }
+
+/* ---------- spis prac (lewa kolumna) ---------- */
+
+.spis {
+  position: fixed;
+  left: var(--pad);
+  top: var(--kol-top);
+  z-index: 15;
+  width: var(--kol);
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+.spis-grupa { margin-top: 14px; font-size: 11px; letter-spacing: 0.14em; color: var(--num); }
+.spis-grupa:first-child { margin-top: 0; }
+.spis a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.6em;
+  max-width: 100%;
+  font-size: clamp(15px, 1.22vw, 19px);
+  line-height: 1.22;
+  color: color-mix(in srgb, var(--tekst) 70%, var(--tlo));
+  transition: letter-spacing 0.45s var(--ruch);
+}
+.spis a i { font-style: normal; font-size: 0.78em; color: var(--num); letter-spacing: 0; }
+.spis a:hover, .spis a.tu { color: var(--tekst); letter-spacing: 0.16em; }
+.spis a.tu i { letter-spacing: 0; }
+.spis .tylko-tel { display: none; }
+
+/* ---------- wizjer ---------- */
+
+.wizjer {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 10;
+  width: 640px;
+  height: 400px;
+  will-change: transform, width, height;
+}
+.okno {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: none;
+  container-type: size;
+  clip-path: inset(0);
+  transition: clip-path 0.55s cubic-bezier(0.7, 0, 0.2, 1), opacity 0.35s;
+}
+.okno:focus-visible { outline-offset: 8px; }
+.kadr { position: absolute; left: 0; top: 0; width: 100%; height: 100%; will-change: transform; }
+.kadr img, .kadr video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--poz, 50% 50%);
+}
+.kadr video { opacity: 0; transition: opacity 0.3s; }
+.kadr video.gra { opacity: 1; }
+/* jasne rendery (pudełka, tiki): biel tła przyjmuje kolor sceny pod wizjerem zamiast białego prostokąta */
+.kadr.mieszaj { background: var(--tlo-kadru, var(--tlo)); }
+.kadr.mieszaj img { mix-blend-mode: multiply; }
+
+/* kadr bez obrazu: zdanie albo adres oprawione narożnikami wizjera */
+.kadr-tekst { display: grid; align-content: center; justify-items: start; gap: 2cqh; padding: 7cqh 6cqw; }
+.kadr-tekst p { font-size: 11.5cqh; line-height: 1.08; letter-spacing: -0.03em; }
+.kadr-tekst p span { background: var(--tekst); color: var(--tlo); padding: 0.02em 0.22em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.kadr-tekst .mail { font-size: 8.6cqh; letter-spacing: -0.02em; }
+.kadr-tekst .tel { font-size: 6cqh; }
+.kadr-tekst small { font-size: 4.2cqh; letter-spacing: 0.06em; }
+.kadr-tekst small span { background: var(--tlo); color: var(--tekst); }
+
+.krzyz {
+  position: absolute;
+  width: 1em;
+  height: 1em;
+  font-style: normal;
+  font-weight: 400;
+  font-size: clamp(20px, 1.9vw, 28px);
+  line-height: 1;
+  text-align: center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.k-tl { left: -14px; top: -14px; }
+.k-tr { left: calc(100% + 14px); top: -14px; }
+.k-bl { left: -14px; top: calc(100% + 14px); }
+.k-br { left: calc(100% + 14px); top: calc(100% + 14px); }
+.rog { position: absolute; font-size: clamp(14px, 1.3vw, 19px); letter-spacing: 1px; white-space: nowrap; pointer-events: none; }
+.rog b { background: var(--tlo); padding: 0.1em 0.32em; }
+.r-tl { left: 10px; bottom: calc(100% + 10px); }
+.r-tr { right: 10px; bottom: calc(100% + 10px); }
+.r-bl { left: 10px; top: calc(100% + 10px); }
+.r-br { right: 10px; top: calc(100% + 10px); }
+
+/* ---------- podpis: lustrzane słowo i wielki tytuł ---------- */
+
+.napisy { display: contents; }
+.podpis {
+  position: fixed;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: var(--dol-h);
+  z-index: 12;
+  text-align: center;
+  pointer-events: none;
+}
+.lustro {
+  display: inline-block;
+  transform: rotate(180deg);
+  color: var(--num);
+  font-size: calc(var(--t-max) * 0.24);
+  line-height: 1.15;
+  user-select: none;
+}
+.lustro span { background: var(--tlo); padding: 0 0.28em; }
+.tytul {
+  font-size: var(--t);
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  transition: letter-spacing 0.75s var(--ruch);
+}
+.tytul span { background: var(--tlo); padding: 0 0.1em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.tytul.zawin { white-space: normal; }
+
+/* ---------- opis bieżącego kadru (prawa kolumna) ---------- */
+
+.opis {
+  position: fixed;
+  right: var(--pad);
+  top: var(--kol-top);
+  z-index: 15;
+  width: var(--kol);
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+.opis > * { max-width: 100%; }
+.opis .nr { font-size: clamp(44px, 4.6vw, 70px); line-height: 0.86; letter-spacing: -0.04em; color: var(--num); }
+.opis .nr span { background: var(--tlo); padding: 0 0.08em; }
+.opis .nr small { font-size: 0.32em; letter-spacing: 0; color: var(--tekst); }
+.opis .grupa { font-size: 12px; letter-spacing: 0.14em; }
+.opis .kat { display: flex; flex-wrap: wrap; gap: 4px 2px; font-size: 13px; color: var(--num); }
+.opis .linia { font-size: clamp(14px, 1.08vw, 16px); font-weight: 500; line-height: 1.42; }
+.opis .duze { font-size: clamp(22px, 2vw, 30px); letter-spacing: -0.02em; line-height: 1.15; }
+.metr { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 12.5px; line-height: 1.35; }
+.metr dt { color: var(--num); }
+.metr dd { font-weight: 500; }
+.metr dt span, .metr dd span { background: var(--tlo); padding: 0.1em 0.3em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.guzik {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  margin-top: 6px;
+  min-height: 52px;
+  padding: 0 22px;
+  font-size: clamp(16px, 1.25vw, 19px);
+  background: var(--tekst);
+  color: var(--tlo);
+  transition: letter-spacing 0.4s var(--ruch);
+}
+.guzik:hover { letter-spacing: 0.08em; }
+
+/* ---------- dół: postęp ze znaczków i „przewiń” ---------- */
+
+.dol {
+  position: fixed;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: 12px;
+  z-index: 14;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+.dol > * { pointer-events: auto; }
+.postep { display: flex; padding: 0.1em 0.3em; font-size: 18px; }
+.postep button { width: 1.05em; padding: 6px 0; text-align: center; color: color-mix(in srgb, var(--tekst) 60%, var(--tlo)); }
+.postep button.tu { color: var(--num); }
+.postep button:hover { color: var(--tekst); }
+.dalej { font-size: 16px; padding: 0.55em 0.9em; transition: transform 0.3s var(--ruch); }
+.dalej:hover { transform: translateY(4px); }
+
+.pasek { display: none; }
+
+/* ---------- kroki: miejsce na przewijanie ---------- */
+
+.kroki { position: relative; z-index: 1; pointer-events: none; }
+.krok { height: 100vh; }
+@supports (height: 100svh) { .krok { height: 100svh; } }
+
+/* ---------- kursor nad wizjerem ---------- */
+
+.kursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 30;
+  padding: 11px 15px;
+  font-size: 15px;
+  background: var(--tekst);
+  color: var(--tlo);
+  pointer-events: none;
+  opacity: 0;
+  white-space: nowrap;
+  transition: opacity 0.18s;
+}
+.kursor.w { opacity: 1; }
+
+/* ---------- start: znaczki zbiegają się w tytuł i w narożniki ---------- */
+
+.rozsypka { position: fixed; inset: 0; z-index: 60; cursor: pointer; overflow: hidden; }
+.rozsypka span { position: absolute; left: 0; top: 0; font-weight: 700; line-height: 1; white-space: pre; will-change: transform, opacity; color: var(--tekst); }
+.gora, .spis, .opis, .dol, .podpis, .pasek, .rog, .krzyz { transition: opacity 0.4s; }
+html.wstep .gora, html.wstep .spis, html.wstep .opis, html.wstep .dol, html.wstep .podpis,
+html.wstep .pasek, html.wstep .rog, html.wstep .krzyz { opacity: 0; }
+html.wstep .okno { clip-path: inset(50% 50% 50% 50%); transition: none; }
+
+/* ---------- telefon i wąskie okna ---------- */
+
+@media (max-width: 760px), (max-aspect-ratio: 3/4) {
+  :root { --pad: 16px; }
+  .menu a:first-child { display: none; }
+  .menu a { font-size: 14px; }
+  .logo { font-size: 21px; }
+
+  .spis { display: none; }
+  html.spis-otwarty .spis {
+    display: grid;
+    inset: 0;
+    width: auto;
+    z-index: 40;
+    align-content: start;
+    gap: 0;
+    padding: 74px 20px 110px;
+    overflow-y: auto;
+    background: var(--tlo);
+  }
+  html.spis-otwarty .spis a {
+    width: 100%;
+    padding: 9px 0;
+    font-size: 25px;
+    letter-spacing: -0.01em;
+    color: var(--tekst);
+    border-bottom: 1px solid color-mix(in srgb, var(--tekst) 22%, transparent);
+  }
+  html.spis-otwarty .spis a { overflow: hidden; text-overflow: ellipsis; }
+  html.spis-otwarty .spis a.tu { letter-spacing: -0.01em; }
+  html.spis-otwarty .spis a.tu::after { content: "*"; margin-left: auto; color: var(--num); }
+  html.spis-otwarty .spis .spis-grupa { margin-top: 18px; padding-bottom: 4px; font-size: 12px; }
+  html.spis-otwarty .spis .tylko-tel { display: inline-flex; }
+  html.spis-otwarty { overflow: hidden; }
+
+  .rog { font-size: 12px; }
+  .krzyz { font-size: 20px; }
+  .k-tl { left: -9px; top: -9px; }
+  .k-tr { left: calc(100% + 9px); top: -9px; }
+  .k-bl { left: -9px; top: calc(100% + 9px); }
+  .k-br { left: calc(100% + 9px); top: calc(100% + 9px); }
+  .r-tl, .r-tr { bottom: calc(100% + 7px); }
+  .r-bl, .r-br { top: calc(100% + 7px); }
+
+  .napisy {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    top: calc(var(--vf-dol, 400px) + 40px);
+    z-index: 12;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .podpis { position: static; text-align: left; }
+  .lustro { font-size: 17px; }
+  .opis { position: static; width: auto; gap: 8px; }
+  .opis .nr, .opis .guzik, .opis .grupa { display: none; }
+  .opis .linia { font-size: 15px; }
+
+  .dol { display: none; }
+  .kursor { display: none; }
+
+  .pasek {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    z-index: 45;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 6px;
+  }
+  .pasek button { min-height: 58px; padding: 0 20px; font-size: 18px; background: var(--tekst); color: var(--tlo); }
+  .p-licznik {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 2px;
+    background: var(--tlo);
+    font-size: 18px;
+    line-height: 1;
+  }
+  .p-licznik span { font-size: 13px; }
+  .p-licznik em { font-style: normal; font-size: 12px; letter-spacing: 1px; color: var(--num); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tytul, .spis a, .guzik, .menu a { transition: none; }
+}

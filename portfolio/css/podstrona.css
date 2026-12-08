@@ -1,0 +1,156 @@
+/* staś szpineta — podstrona pracy (nakładka nad stroną główną)
+   Ten sam język: scena ze znaczków za nagłówkiem, wycinanki, lustrzane słowo nad tytułem; rozdziały na spokojnym
+   kolorze pracy; na końcu następna praca w swoim kolorze, w małym wizjerze z narożnikami. */
+
+.pod {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+html.pod-otwarta { overflow: hidden; }
+html.pod-otwarta :is(.gora, .spis, .opis, .dol, .podpis, .wizjer, .pasek) { opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+
+.pod-gora {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: calc(var(--pad) * 0.5) var(--pad) 0;
+  pointer-events: none;
+}
+.pod-gora > * { pointer-events: auto; }
+.pod-wroc, .pod-nast {
+  min-height: 48px;
+  font-size: clamp(16px, 1.3vw, 19px);
+  transition: letter-spacing 0.4s var(--ruch);
+}
+.pod-wroc:hover, .pod-nast:hover { letter-spacing: 0.1em; }
+.pod-wroc small { font-size: 0.62em; color: var(--num); letter-spacing: 0.06em; margin-left: 0.4em; }
+.pod-gdzie { font-size: 15px; color: var(--tekst); }
+
+.pod-hero {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  transform-origin: 0 0;
+  background: var(--tlo);
+}
+.pod-hero img, .pod-hero video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--poz, 50% 50%);
+}
+
+/* nagłówek na scenie ze znaczków */
+.pod-glowa { position: relative; padding: clamp(36px, 7vh, 80px) var(--pad) clamp(48px, 9vh, 110px); }
+.pod-glowa .lustro { font-size: clamp(18px, 2.2vw, 34px); }
+.pod-tytul {
+  margin-top: 0.04em;
+  font-size: clamp(54px, 9.4vw, 168px);
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+.pod-tytul span { background: var(--tlo); padding: 0 0.08em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.pod-info {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(20px, 4vw, 72px);
+  margin-top: clamp(24px, 4vh, 48px);
+  align-items: start;
+}
+.pod-linia { font-size: clamp(22px, 2.3vw, 36px); line-height: 1.22; letter-spacing: -0.02em; }
+.pod-etykiety { display: grid; gap: 14px; justify-items: start; }
+.pod-etykiety .metr { font-size: 14px; }
+.pod-etykiety .kat { display: flex; flex-wrap: wrap; gap: 4px 2px; font-size: 13px; color: var(--num); }
+
+/* rozdziały: etykieta i duże obrazy na kolorze pracy */
+.pod-bloki {
+  display: grid;
+  gap: clamp(64px, 12vh, 150px);
+  padding: clamp(64px, 12vh, 140px) var(--pad);
+  background: var(--tlo);
+  color: var(--tekst);
+}
+.blok { display: grid; gap: clamp(14px, 2vh, 22px); max-width: 1320px; width: 100%; margin: 0 auto; }
+.blok figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3em 0.9em; }
+.blok figcaption i { font-style: normal; font-size: 15px; color: var(--num); }
+.blok figcaption b { font-size: clamp(26px, 2.8vw, 44px); letter-spacing: -0.03em; }
+.blok figcaption span { font-weight: 500; font-size: clamp(14px, 1.15vw, 17px); opacity: 0.8; }
+.blok .media { display: grid; gap: clamp(8px, 1.2vw, 18px); }
+.blok .m img, .blok .m video { display: block; width: 100%; height: auto; }
+.uklad-para .media { grid-template-columns: 1fr 1fr; }
+.uklad-trojka .media { grid-template-columns: repeat(3, 1fr); }
+.uklad-telefony .media { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(12px, 2.2vw, 36px); }
+.uklad-telefony .m {
+  width: clamp(140px, 17vw, 260px);
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border: clamp(5px, 0.6vw, 9px) solid #0b0b0b;
+  border-radius: clamp(18px, 2.2vw, 34px);
+  background: #0b0b0b;
+}
+.uklad-telefony .m img, .uklad-telefony .m video { height: 100%; object-fit: cover; object-position: top; }
+.uklad-przegladarka .m { overflow: hidden; border-radius: 10px; background: #0b0b0b; }
+.uklad-przegladarka .m::before {
+  content: "\2022\2022\2022";
+  display: block;
+  height: 30px;
+  padding-left: 14px;
+  font-size: 22px;
+  line-height: 28px;
+  letter-spacing: 3px;
+  color: var(--tlo);
+  background: color-mix(in srgb, var(--tekst) 88%, var(--tlo));
+}
+
+/* następna praca w swoim kolorze */
+.pod-dalej {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "co kadr" "lustro kadr" "tytul kadr";
+  align-content: center;
+  align-items: end;
+  column-gap: clamp(24px, 5vw, 90px);
+  min-height: 88vh;
+  padding: clamp(60px, 10vh, 120px) var(--pad);
+  background: var(--tlo);
+  color: var(--tekst);
+}
+.pod-dalej-co { grid-area: co; display: flex; gap: 6px; font-size: 14px; letter-spacing: 0.06em; }
+.pod-dalej .lustro { grid-area: lustro; justify-self: start; font-size: clamp(16px, 2vw, 28px); margin-top: 1em; }
+.pod-dalej-tytul { grid-area: tytul; font-size: clamp(48px, 7.4vw, 132px); line-height: 0.92; letter-spacing: -0.04em; transition: letter-spacing 0.6s var(--ruch); }
+.pod-dalej:hover .pod-dalej-tytul { letter-spacing: 0.02em; }
+.pod-dalej-kadr { grid-area: kadr; position: relative; aspect-ratio: 16 / 10; align-self: center; }
+.pod-dalej-kadr img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pod-dalej-kadr i { position: absolute; font-style: normal; font-weight: 400; font-size: 26px; line-height: 1; transform: translate(-50%, -50%); }
+.pod-dalej-kadr i:nth-of-type(1) { left: -14px; top: -14px; }
+.pod-dalej-kadr i:nth-of-type(2) { left: calc(100% + 14px); top: -14px; }
+.pod-dalej-kadr i:nth-of-type(3) { left: -14px; top: calc(100% + 14px); }
+.pod-dalej-kadr i:nth-of-type(4) { left: calc(100% + 14px); top: calc(100% + 14px); }
+
+@media (max-width: 760px), (max-aspect-ratio: 3/4) {
+  .pod-gdzie { display: none; }
+  .pod-hero { margin-top: 64px; }
+  .pod-info { grid-template-columns: 1fr; }
+  .pod-linia { font-size: 21px; }
+  .uklad-para .media, .uklad-trojka .media { grid-template-columns: 1fr; }
+  .uklad-telefony .media { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(var(--pad) * -1); padding: 0 var(--pad); }
+  .uklad-telefony .m { flex: 0 0 62vw; scroll-snap-align: center; }
+  .pod-dalej { grid-template-columns: 1fr; grid-template-areas: "co" "kadr" "lustro" "tytul"; row-gap: 26px; min-height: 80vh; }
+}
+
+/* jasny render w nagłówku podstrony: biel przyjmuje kolor pracy */
+.pod-hero.mieszaj { background: var(--tlo); }
+.pod-hero.mieszaj img { mix-blend-mode: multiply; }

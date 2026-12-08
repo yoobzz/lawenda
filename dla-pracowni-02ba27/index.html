@@ -331,7 +331,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
   /* ---------------- projekty ---------------- */
 
-  var B = '/portfolio/assets/';
+  var B = '/sof/assets/';
   var CAT = {
     uczelnia: { glif: '||', nazwa: 'uczelnia', opis: 'School of Form' },
     prywatne: { glif: '~', nazwa: 'prywatne', opis: 'dla siebie' },
@@ -356,22 +356,22 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
       d: 'aplikacja na fotorealistycznym modelu miasta: adres, obserwator, kierunek, obraz rzutowany na bryły budynków, spacer z poziomu ulicy. obok model brył w Rhino do kręcenia.',
       tools: ['Claude', 'CesiumJS', 'Google 3D Tiles', 'Rhino'],
       m: [{ i: 'm/granica-1.jpg' }, { city: 'm/granica-miasto.bin' }, { i: 'm/granica-2.jpg' }, { i: 'm/granica-3.jpg' }, { i: 'm/granica-4.jpg' }],
-      links: [['/portfolio/#granica', 'plakat i proces']] },
+      links: [['/sof/#granica', 'plakat i proces']] },
     { id: 'icu', cat: 'uczelnia', t: 'icu', l: 'lampa, która reaguje na obecność · projektowanie 3D',
       d: 'drewno, plexi i papier, 94 diody na ESP z WLED. kamera i MediaPipe śledzą dłoń, jej pozycja w 3D zmienia kolor diod, machnięcie puszcza falę od krawędzi do szczytu.',
       tools: ['Claude', 'Python', 'MediaPipe', 'WLED'],
       m: [{ i: 'm/icu-a.jpg' }, { i: 'm/icu-p13.jpg', fit: 1, bg: 1 }, { i: 'm/icu-p12.jpg', fit: 1, bg: 1 }],
-      links: [['/portfolio/#icu', 'cała dokumentacja']] },
+      links: [['/sof/#icu', 'cała dokumentacja']] },
     { id: 'czajnik', cat: 'uczelnia', t: 'czajnik smeg', l: 'Rhino 2, projekt grupowy',
       d: 'korpus, rączka, pokrywa, wylewka i podstawa odtworzone część po części, każda z arkuszem wymiarów; render w kuchni.',
       tools: ['Claude', 'Rhino', 'RhinoPython'],
       m: [{ i: 'm/czajnik-render.jpg' }, { i: 'm/czajnik-kuchnia.jpg' }, { i: 'm/czajnik-rysunek.jpg', fit: 1, bg: 1 }],
-      links: [['/portfolio/#czajnik', 'w portfolio']] },
+      links: [['/sof/#czajnik', 'w portfolio']] },
     { id: 'archiwum', cat: 'uczelnia', t: 'archiwum', l: 'portfolio pierwszego roku',
       d: 'statyczna strona na szpineta.com: projekty z podziałem na lata, przeglądarka plansz i filmów.',
       tools: ['Claude', 'HTML', 'JS'],
       m: [{ v: 'm/portfolio-sof.mp4', p: 'm/portfolio-sof.jpg' }],
-      links: [['/portfolio/', 'otwórz']] },
+      links: [['/sof/', 'otwórz']] },
 
     { id: 'scroll-straznik', cat: 'prywatne', t: 'scroll strażnik', l: 'kamera, która widzi, że scrollujesz',
       d: 'wykrywanie osoby i telefonu w ręce liczy czas scrollowania; po limicie ekran „internet odcięty”, przekaźnik routera w planach. na Macu YOLO, tutaj MediaPipe na twojej kamerze.',

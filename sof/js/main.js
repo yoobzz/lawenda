@@ -139,7 +139,7 @@ let slideCount = 0;
 let lastFocus = null;
 
 function slideHTML(p, f, n) {
-  const src = '/portfolio/assets/' + p.slug + '/' + f;
+  const src = '/sof/assets/' + p.slug + '/' + f;
   if (f.endsWith('.mp4')) {
     return '<div class="viewer-slide"><video src="' + src + '" poster="' + src.replace(/\.mp4$/, '.jpg') +
       '" muted loop playsinline autoplay preload="metadata" aria-label="' + p.title + ' — film ' + (n + 1) + '"></video></div>';
