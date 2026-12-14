@@ -173,11 +173,10 @@ main { margin-left: var(--panel); }
 .dno { margin: 0; }
 .dno img { width: 100%; max-width: 560px; height: auto; aspect-ratio: 1; border: 3px solid var(--czern); }
 .dno figcaption { margin-top: 10px; font: 700 clamp(16px, 1.4vw, 22px)/1.2 var(--font); }
-.kto { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.kto { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: clamp(28px, 5vh, 56px); text-align: center; }   /* jak na dnie: opis nad logo, bez plusów */
 .kto li { display: flex; flex-direction: column; align-items: center; }
-.kto .plus { font: 700 clamp(30px, 3vw, 48px)/1 var(--font); margin: 1.2vh 0; }
 .kto img { height: auto; }
-.kto .rola { margin-top: 8px; font-size: 14px; }
+.kto .rola { margin-bottom: 10px; font: 700 clamp(15px, 1.3vw, 19px)/1.1 var(--font); letter-spacing: -.01em; }
 .k-lukullus img { width: min(420px, 80vw); }
 .k-podpis img { width: min(460px, 84vw); }
 .k-as img { width: 120px; }
@@ -392,7 +391,7 @@ main { margin-left: var(--panel); }
 <div class="spod-uklad">
 <figure class="dno"><img src="/lookoolus/assets/dno-qr.svg" width="600" height="600" alt="spód poodełka: kod QR do tej strony, a w środkoo kodoo podpisy">
 <figcaption>ten kod jest na spodzie każdego poodełka lookoolus. prowadzi tootaj.</figcaption></figure>
-<ul class="kto"><li class="k-lukullus"><img src="/lookoolus/assets/lukullus.svg" width="540" height="70" alt="LUKULLUS"><span class="rola">cookiernia warszawska od 1946</span></li><li class="plus" aria-hidden="true">+</li><li class="k-podpis"><img src="/lookoolus/assets/podpis.svg" width="1206" height="377" alt="stanisław szpineta"><span class="rola">projekt kampanii i opakowań</span></li><li class="plus" aria-hidden="true">+</li><li class="k-as"><img src="/lookoolus/assets/as-inter-box.svg" width="3072" height="2871" alt="AS Inter-Box"><span class="rola">drookarnia opakowań</span></li><li class="plus" aria-hidden="true">+</li><li class="k-relacje"><img src="/lookoolus/assets/relacje.svg" width="3540" height="1750" alt="Fundacja Ośrodek Relacje"><span class="rola">partner kampanii</span></li></ul>
+<ul class="kto"><li class="k-podpis"><span class="rola">pomysł i projekt</span><img src="/lookoolus/assets/podpis.svg" width="1206" height="377" alt="stanisław szpineta"></li><li class="k-relacje"><span class="rola">partner merytoryczny</span><img src="/lookoolus/assets/relacje.svg" width="3540" height="1750" alt="Fundacja Ośrodek Relacje"></li><li class="k-as"><span class="rola">dzięki wsparciu</span><img src="/lookoolus/assets/as-inter-box.svg" width="3072" height="2871" alt="AS Inter-Box"></li></ul>
 </div>
 </section>
 <footer class="stopka">
